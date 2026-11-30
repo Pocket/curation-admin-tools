@@ -112,8 +112,8 @@ export const SectionDetails: React.FC<SectionDetailsProps> = (
         },
       },
       autoUpdateMetadata
-        ? 'Titles and excerpts in this section now update automatically.'
-        : 'Titles and excerpts in this section no longer update automatically.',
+        ? 'Auto update enabled successfully.'
+        : 'Auto update disabled successfully.',
       undefined,
       undefined,
       refetch,
