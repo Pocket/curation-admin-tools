@@ -48,7 +48,7 @@ describe('The SectionDetails component', () => {
       scheduledSurfaceGuid: 'NEW_TAB_EN_US',
       allowAds: true,
       followable: true,
-      autoUpdateTitleAndExcerpt: false,
+      autoUpdateMetadata: false,
     },
     // disabled section
     {
@@ -72,7 +72,7 @@ describe('The SectionDetails component', () => {
       scheduledSurfaceGuid: 'NEW_TAB_EN_US',
       allowAds: true,
       followable: true,
-      autoUpdateTitleAndExcerpt: false,
+      autoUpdateMetadata: false,
     },
   ];
 

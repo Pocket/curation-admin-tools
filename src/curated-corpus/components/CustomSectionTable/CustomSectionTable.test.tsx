@@ -31,7 +31,7 @@ describe('CustomSectionTable', () => {
     scheduledSurfaceGuid: 'NEW_TAB_EN_US',
     allowAds: true,
     followable: true,
-    autoUpdateTitleAndExcerpt: false,
+    autoUpdateMetadata: false,
   };
 
   const mockSectionScheduled: Section = {

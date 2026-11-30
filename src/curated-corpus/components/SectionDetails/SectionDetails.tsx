@@ -3,7 +3,7 @@ import {
   Section,
   SectionItem,
   useDisableEnableSectionMutation,
-  useUpdateSectionAutoUpdateTitleAndExcerptMutation,
+  useUpdateSectionAutoUpdateMetadataMutation,
 } from '../../../api/generatedTypes';
 import {
   Box,
@@ -100,18 +100,18 @@ export const SectionDetails: React.FC<SectionDetailsProps> = (
     );
   };
 
-  const [updateSectionAutoUpdateTitleAndExcerptMutation] =
-    useUpdateSectionAutoUpdateTitleAndExcerptMutation();
-  const toggleAutoUpdateTitleAndExcerptSwitch = (section: Section): void => {
-    const autoUpdateTitleAndExcerpt = !section.autoUpdateTitleAndExcerpt;
+  const [updateSectionAutoUpdateMetadataMutation] =
+    useUpdateSectionAutoUpdateMetadataMutation();
+  const toggleAutoUpdateMetadataSwitch = (section: Section): void => {
+    const autoUpdateMetadata = !section.autoUpdateMetadata;
     runMutation(
-      updateSectionAutoUpdateTitleAndExcerptMutation,
+      updateSectionAutoUpdateMetadataMutation,
       {
         variables: {
-          data: { externalId: section.externalId, autoUpdateTitleAndExcerpt },
+          data: { externalId: section.externalId, autoUpdateMetadata },
         },
       },
-      autoUpdateTitleAndExcerpt
+      autoUpdateMetadata
         ? 'Titles and excerpts in this section now update automatically.'
         : 'Titles and excerpts in this section no longer update automatically.',
       undefined,
@@ -169,9 +169,9 @@ export const SectionDetails: React.FC<SectionDetailsProps> = (
                     <FormControlLabel
                       control={
                         <Switch
-                          checked={section.autoUpdateTitleAndExcerpt}
+                          checked={section.autoUpdateMetadata}
                           onChange={() =>
-                            toggleAutoUpdateTitleAndExcerptSwitch(section)
+                            toggleAutoUpdateMetadataSwitch(section)
                           }
                         />
                       }

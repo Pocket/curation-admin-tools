@@ -21,7 +21,7 @@ export const BaseSectionData = gql`
     endDate
     status
     allowAds
-    autoUpdateTitleAndExcerpt
+    autoUpdateMetadata
     followable
   }
 `;
