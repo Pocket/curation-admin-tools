@@ -1319,6 +1319,8 @@ export type Mutation = {
   updateCustomSection: Section;
   /** Updates a Label that is not assigned to any Collection yet. */
   updateLabel: Label;
+  /** Turns automatic title and excerpt updates on or off for a Section. */
+  updateSectionAutoUpdateTitleAndExcerpt: Section;
   /** Updates a SectionItem's mutable fields (e.g. rank). */
   updateSectionItem: SectionItem;
   /** Uploads an image to S3 for an Approved Item */
@@ -1479,6 +1481,10 @@ export type MutationUpdateCustomSectionArgs = {
 
 export type MutationUpdateLabelArgs = {
   data: UpdateLabelInput;
+};
+
+export type MutationUpdateSectionAutoUpdateTitleAndExcerptArgs = {
+  data: UpdateSectionAutoUpdateTitleAndExcerptInput;
 };
 
 export type MutationUpdateSectionItemArgs = {
@@ -2069,6 +2075,11 @@ export type Section = {
   active: Scalars['Boolean'];
   /** Whether ads can be displayed in this section. */
   allowAds: Scalars['Boolean'];
+  /**
+   * Whether the crawler updates the title and excerpt of this Section's items
+   * when the publisher revises them.
+   */
+  autoUpdateTitleAndExcerpt: Scalars['Boolean'];
   /** The source which created the Section. */
   createSource: ActivitySource;
   /** A Unix timestamp of when the Section was created. */
@@ -2476,6 +2487,16 @@ export type UpdateLabelInput = {
   name: Scalars['String'];
 };
 
+/** Input data for turning automatic title and excerpt updates on or off for a Section */
+export type UpdateSectionAutoUpdateTitleAndExcerptInput = {
+  /**
+   * Whether the crawler updates the title and excerpt of this Section's items
+   * when the publisher revises them.
+   */
+  autoUpdateTitleAndExcerpt: Scalars['Boolean'];
+  externalId: Scalars['ID'];
+};
+
 /** Input data for updating a SectionItem's mutable fields */
 export type UpdateSectionItemInput = {
   /** ID of the SectionItem. A string in UUID format. */
@@ -2605,6 +2626,7 @@ export type BaseSectionDataFragment = {
   endDate?: any | null;
   status: SectionStatus;
   allowAds: boolean;
+  autoUpdateTitleAndExcerpt: boolean;
   followable: boolean;
   iab?: {
     __typename?: 'IABMetadata';
@@ -2631,6 +2653,7 @@ export type SectionDataFragment = {
   endDate?: any | null;
   status: SectionStatus;
   allowAds: boolean;
+  autoUpdateTitleAndExcerpt: boolean;
   followable: boolean;
   sectionItems: Array<{
     __typename?: 'SectionItem';
@@ -2956,6 +2979,7 @@ export type CreateCustomSectionMutation = {
     endDate?: any | null;
     status: SectionStatus;
     allowAds: boolean;
+    autoUpdateTitleAndExcerpt: boolean;
     followable: boolean;
     iab?: {
       __typename?: 'IABMetadata';
@@ -3142,6 +3166,7 @@ export type DisableEnableSectionMutation = {
     endDate?: any | null;
     status: SectionStatus;
     allowAds: boolean;
+    autoUpdateTitleAndExcerpt: boolean;
     followable: boolean;
     sectionItems: Array<{
       __typename?: 'SectionItem';
@@ -3448,12 +3473,26 @@ export type UpdateCustomSectionMutation = {
     endDate?: any | null;
     status: SectionStatus;
     allowAds: boolean;
+    autoUpdateTitleAndExcerpt: boolean;
     followable: boolean;
     iab?: {
       __typename?: 'IABMetadata';
       taxonomy: string;
       categories: Array<string>;
     } | null;
+  };
+};
+
+export type UpdateSectionAutoUpdateTitleAndExcerptMutationVariables = Exact<{
+  data: UpdateSectionAutoUpdateTitleAndExcerptInput;
+}>;
+
+export type UpdateSectionAutoUpdateTitleAndExcerptMutation = {
+  __typename?: 'Mutation';
+  updateSectionAutoUpdateTitleAndExcerpt: {
+    __typename?: 'Section';
+    externalId: string;
+    autoUpdateTitleAndExcerpt: boolean;
   };
 };
 
@@ -3777,6 +3816,7 @@ export type GetSectionsWithSectionItemsQuery = {
     endDate?: any | null;
     status: SectionStatus;
     allowAds: boolean;
+    autoUpdateTitleAndExcerpt: boolean;
     followable: boolean;
     sectionItems: Array<{
       __typename?: 'SectionItem';
@@ -3910,6 +3950,7 @@ export const BaseSectionDataFragmentDoc = gql`
     endDate
     status
     allowAds
+    autoUpdateTitleAndExcerpt
     followable
   }
 `;
@@ -4875,6 +4916,60 @@ export type UpdateCustomSectionMutationOptions = Apollo.BaseMutationOptions<
   UpdateCustomSectionMutation,
   UpdateCustomSectionMutationVariables
 >;
+export const UpdateSectionAutoUpdateTitleAndExcerptDocument = gql`
+  mutation updateSectionAutoUpdateTitleAndExcerpt(
+    $data: UpdateSectionAutoUpdateTitleAndExcerptInput!
+  ) {
+    updateSectionAutoUpdateTitleAndExcerpt(data: $data) {
+      externalId
+      autoUpdateTitleAndExcerpt
+    }
+  }
+`;
+export type UpdateSectionAutoUpdateTitleAndExcerptMutationFn =
+  Apollo.MutationFunction<
+    UpdateSectionAutoUpdateTitleAndExcerptMutation,
+    UpdateSectionAutoUpdateTitleAndExcerptMutationVariables
+  >;
+
+/**
+ * __useUpdateSectionAutoUpdateTitleAndExcerptMutation__
+ *
+ * To run a mutation, you first call `useUpdateSectionAutoUpdateTitleAndExcerptMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateSectionAutoUpdateTitleAndExcerptMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateSectionAutoUpdateTitleAndExcerptMutation, { data, loading, error }] = useUpdateSectionAutoUpdateTitleAndExcerptMutation({
+ *   variables: {
+ *      data: // value for 'data'
+ *   },
+ * });
+ */
+export function useUpdateSectionAutoUpdateTitleAndExcerptMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    UpdateSectionAutoUpdateTitleAndExcerptMutation,
+    UpdateSectionAutoUpdateTitleAndExcerptMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    UpdateSectionAutoUpdateTitleAndExcerptMutation,
+    UpdateSectionAutoUpdateTitleAndExcerptMutationVariables
+  >(UpdateSectionAutoUpdateTitleAndExcerptDocument, options);
+}
+export type UpdateSectionAutoUpdateTitleAndExcerptMutationHookResult =
+  ReturnType<typeof useUpdateSectionAutoUpdateTitleAndExcerptMutation>;
+export type UpdateSectionAutoUpdateTitleAndExcerptMutationResult =
+  Apollo.MutationResult<UpdateSectionAutoUpdateTitleAndExcerptMutation>;
+export type UpdateSectionAutoUpdateTitleAndExcerptMutationOptions =
+  Apollo.BaseMutationOptions<
+    UpdateSectionAutoUpdateTitleAndExcerptMutation,
+    UpdateSectionAutoUpdateTitleAndExcerptMutationVariables
+  >;
 export const UploadApprovedCorpusItemImageDocument = gql`
   mutation uploadApprovedCorpusItemImage($image: Upload!) {
     uploadApprovedCorpusItemImage(data: $image) {

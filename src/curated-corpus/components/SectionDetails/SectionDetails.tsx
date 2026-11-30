@@ -3,6 +3,7 @@ import {
   Section,
   SectionItem,
   useDisableEnableSectionMutation,
+  useUpdateSectionAutoUpdateTitleAndExcerptMutation,
 } from '../../../api/generatedTypes';
 import {
   Box,
@@ -98,6 +99,26 @@ export const SectionDetails: React.FC<SectionDetailsProps> = (
       refetch,
     );
   };
+
+  const [updateSectionAutoUpdateTitleAndExcerptMutation] =
+    useUpdateSectionAutoUpdateTitleAndExcerptMutation();
+  const toggleAutoUpdateTitleAndExcerptSwitch = (section: Section): void => {
+    const autoUpdateTitleAndExcerpt = !section.autoUpdateTitleAndExcerpt;
+    runMutation(
+      updateSectionAutoUpdateTitleAndExcerptMutation,
+      {
+        variables: {
+          data: { externalId: section.externalId, autoUpdateTitleAndExcerpt },
+        },
+      },
+      autoUpdateTitleAndExcerpt
+        ? 'Titles and excerpts in this section now update automatically.'
+        : 'Titles and excerpts in this section no longer update automatically.',
+      undefined,
+      undefined,
+      refetch,
+    );
+  };
   return (
     <>
       {sections &&
@@ -140,6 +161,22 @@ export const SectionDetails: React.FC<SectionDetailsProps> = (
                       }
                       label={section.disabled ? 'Enable' : 'Disable'}
                       labelPlacement="end" // Places label next to switch
+                    />
+                  </FormGroup>
+
+                  {/* Auto update toggle switch */}
+                  <FormGroup>
+                    <FormControlLabel
+                      control={
+                        <Switch
+                          checked={section.autoUpdateTitleAndExcerpt}
+                          onChange={() =>
+                            toggleAutoUpdateTitleAndExcerptSwitch(section)
+                          }
+                        />
+                      }
+                      label="Auto update"
+                      labelPlacement="end"
                     />
                   </FormGroup>
 
