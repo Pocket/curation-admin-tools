@@ -1773,6 +1773,7 @@ export type QueryGetScheduledCorpusItemsArgs = {
 };
 
 export type QueryGetSectionsWithSectionItemsArgs = {
+  autoUpdateMetadata?: InputMaybe<Scalars['Boolean']>;
   createSource?: InputMaybe<ActivitySource>;
   scheduledSurfaceGuid: Scalars['ID'];
 };
