@@ -113,8 +113,8 @@ export const SectionDetails: React.FC<SectionDetailsProps> = (
         },
       },
       autoUpdateMetadata
-        ? 'Headline updates enabled successfully.'
-        : 'Headline updates disabled successfully.',
+        ? 'Headline and excerpt updates enabled successfully.'
+        : 'Headline and excerpt updates disabled successfully.',
       undefined,
       undefined,
       refetch,
