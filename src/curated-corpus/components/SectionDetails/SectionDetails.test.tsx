@@ -275,7 +275,7 @@ describe('The SectionDetails component', () => {
     expect(enableSwitch).toBeInTheDocument();
   });
 
-  it('should render the Update headlines switch', async () => {
+  it('should render the Update headlines & excerpts switch', async () => {
     render(
       <MockedProvider>
         <SnackbarProvider maxSnack={3}>
@@ -293,7 +293,7 @@ describe('The SectionDetails component', () => {
       </MockedProvider>,
     );
     const autoUpdateSwitch = screen.getByRole('checkbox', {
-      name: /update headlines/i,
+      name: /update headlines & excerpts/i,
     });
     expect(autoUpdateSwitch).not.toBeChecked();
   });
