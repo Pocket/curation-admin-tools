@@ -113,8 +113,8 @@ export const SectionDetails: React.FC<SectionDetailsProps> = (
         },
       },
       autoUpdateMetadata
-        ? 'Headline and excerpt updates enabled successfully.'
-        : 'Headline and excerpt updates disabled successfully.',
+        ? 'Headline updates enabled successfully.'
+        : 'Headline updates disabled successfully.',
       undefined,
       undefined,
       refetch,
@@ -165,7 +165,7 @@ export const SectionDetails: React.FC<SectionDetailsProps> = (
                     />
                   </FormGroup>
 
-                  {/* Update headlines & excerpts toggle switch */}
+                  {/* Update headlines toggle switch */}
                   <FormGroup>
                     <FormControlLabel
                       control={
@@ -182,7 +182,7 @@ export const SectionDetails: React.FC<SectionDetailsProps> = (
                           arrow
                           describeChild
                         >
-                          <span>Update headlines &amp; excerpts</span>
+                          <span>Update headlines</span>
                         </Tooltip>
                       }
                       labelPlacement="end"
