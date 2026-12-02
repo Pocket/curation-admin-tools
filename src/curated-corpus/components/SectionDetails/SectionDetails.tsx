@@ -12,6 +12,7 @@ import {
   FormGroup,
   Grid,
   Switch,
+  Tooltip,
 } from '@mui/material';
 import AdUnitsIcon from '@mui/icons-material/AdUnits';
 import { SectionItemCardWrapper } from '../SectionItemCardWrapper/SectionItemCardWrapper';
@@ -112,8 +113,8 @@ export const SectionDetails: React.FC<SectionDetailsProps> = (
         },
       },
       autoUpdateMetadata
-        ? 'Auto update enabled successfully.'
-        : 'Auto update disabled successfully.',
+        ? 'Headline updates enabled successfully.'
+        : 'Headline updates disabled successfully.',
       undefined,
       undefined,
       refetch,
@@ -164,7 +165,7 @@ export const SectionDetails: React.FC<SectionDetailsProps> = (
                     />
                   </FormGroup>
 
-                  {/* Auto update toggle switch */}
+                  {/* Update headlines toggle switch */}
                   <FormGroup>
                     <FormControlLabel
                       control={
@@ -175,7 +176,15 @@ export const SectionDetails: React.FC<SectionDetailsProps> = (
                           }
                         />
                       }
-                      label="Auto update"
+                      label={
+                        <Tooltip
+                          title="Keep the headlines and excerpts of this section's stories in sync when publishers revise them."
+                          arrow
+                          describeChild
+                        >
+                          <span>Update headlines</span>
+                        </Tooltip>
+                      }
                       labelPlacement="end"
                     />
                   </FormGroup>
