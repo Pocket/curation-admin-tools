@@ -3,9 +3,8 @@ import { FileWithPath } from 'react-dropzone';
 import {
   CorpusLanguage,
   GetScheduledSurfacesForUserQuery,
-  ScheduledSurface,
 } from '../../api/generatedTypes';
-import { ScheduledSurfaces } from './definitions';
+import { ScheduledSurfaces, UserScheduledSurface } from './definitions';
 import { applyCurlyQuotes } from '../../_shared/utils/applyCurlyQuotes';
 import { applyApTitleCase } from '../../_shared/utils/applyApTitleCase';
 import { applyQuotesDashesDE } from '../../_shared/utils/applyQuotesDashesDE';
@@ -147,7 +146,7 @@ const inferLocaleFromGuid = (guid: string): string => {
  * @returns Full locale string (e.g., "en-US", "de-DE")
  */
 export const getLocaleForScheduledSurface = (
-  surfaces: ScheduledSurface[],
+  surfaces: UserScheduledSurface[],
   guid?: string,
 ): string => {
   if (!guid) {

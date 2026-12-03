@@ -1,11 +1,11 @@
-import { ScheduledSurface } from '../../api/generatedTypes';
+import { UserScheduledSurface } from '../helpers/definitions';
 import { getScheduledSurfacesForUser } from '../../api/queries/getScheduledSurfacesForUser';
 import { constructMock } from './utils';
 
 /**
  * The source array with all the scheduled surfaces available in the Curation Tool.
  */
-const allScheduledSurfaces: ScheduledSurface[] = [
+const allScheduledSurfaces: UserScheduledSurface[] = [
   {
     name: 'New Tab (en-US)',
     guid: 'NEW_TAB_EN_US',

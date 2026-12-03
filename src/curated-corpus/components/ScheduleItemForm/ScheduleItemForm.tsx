@@ -27,7 +27,6 @@ import {
 import { getValidationSchema } from './ScheduleItemForm.validation';
 import {
   ManualScheduleReason,
-  ScheduledSurface,
   Section,
   SectionStatus,
   ActivitySource,
@@ -38,6 +37,7 @@ import {
   formatFormLabel,
   getLocaleForScheduledSurface,
 } from '../../helpers/helperFunctions';
+import { UserScheduledSurface } from '../../helpers/definitions';
 import { useToggle } from '../../../_shared/hooks';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { curationPalette } from '../../../theme';
@@ -56,7 +56,7 @@ interface ScheduleItemFormProps {
   /**
    * The list of Scheduled Surfaces the logged-in user has access to.
    */
-  scheduledSurfaces: ScheduledSurface[];
+  scheduledSurfaces: UserScheduledSurface[];
 
   /**
    * If a default value for the Scheduled Surface dropdown needs to be set,
@@ -241,7 +241,7 @@ export const ScheduleItemForm: React.FC<
               fieldMeta={formik.getFieldMeta('scheduledSurfaceGuid')}
             >
               <option aria-label="None" value="" />
-              {scheduledSurfaces.map((scheduledSurface: ScheduledSurface) => {
+              {scheduledSurfaces.map((scheduledSurface) => {
                 return (
                   <option
                     value={scheduledSurface.guid}
