@@ -115,6 +115,7 @@ const createSection = (
   updatedAt: 1704067200,
   allowAds: true,
   followable: true,
+  autoUpdateMetadata: false,
 });
 
 /**

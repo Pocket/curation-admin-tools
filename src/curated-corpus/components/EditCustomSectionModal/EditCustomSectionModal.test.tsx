@@ -32,6 +32,7 @@ describe('EditCustomSectionModal', () => {
     sectionItems: [],
     allowAds: true,
     followable: true,
+    autoUpdateMetadata: false,
   };
 
   beforeEach(() => {

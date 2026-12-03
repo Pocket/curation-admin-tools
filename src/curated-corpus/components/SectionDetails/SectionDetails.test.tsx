@@ -48,6 +48,7 @@ describe('The SectionDetails component', () => {
       scheduledSurfaceGuid: 'NEW_TAB_EN_US',
       allowAds: true,
       followable: true,
+      autoUpdateMetadata: false,
     },
     // disabled section
     {
@@ -71,6 +72,7 @@ describe('The SectionDetails component', () => {
       scheduledSurfaceGuid: 'NEW_TAB_EN_US',
       allowAds: true,
       followable: true,
+      autoUpdateMetadata: false,
     },
   ];
 
@@ -271,6 +273,29 @@ describe('The SectionDetails component', () => {
     );
     const enableSwitch = screen.getByRole('checkbox', { name: /enable/i });
     expect(enableSwitch).toBeInTheDocument();
+  });
+
+  it('should render the Update headlines switch', async () => {
+    render(
+      <MockedProvider>
+        <SnackbarProvider maxSnack={3}>
+          <SectionDetails
+            sections={mockSections}
+            currentSection="Section 1"
+            setCurrentSectionItem={mockSetCurrentSectionItem}
+            currentScheduledSurfaceGuid="NEW_TAB_EN_US"
+            toggleEditModal={mockToggleEditModal}
+            toggleRejectModal={mockToggleRejectModal}
+            toggleRemoveSectionItemModal={mockToggleRemoveSectionItemModal}
+            refetch={mockRefetch}
+          />
+        </SnackbarProvider>
+      </MockedProvider>,
+    );
+    const autoUpdateSwitch = screen.getByRole('checkbox', {
+      name: /update headlines/i,
+    });
+    expect(autoUpdateSwitch).not.toBeChecked();
   });
 
   it('should render IAB labels', async () => {

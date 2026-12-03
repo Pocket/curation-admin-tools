@@ -3,6 +3,7 @@ import {
   Section,
   SectionItem,
   useDisableEnableSectionMutation,
+  useUpdateSectionAutoUpdateMetadataMutation,
 } from '../../../api/generatedTypes';
 import {
   Box,
@@ -11,6 +12,7 @@ import {
   FormGroup,
   Grid,
   Switch,
+  Tooltip,
 } from '@mui/material';
 import AdUnitsIcon from '@mui/icons-material/AdUnits';
 import { SectionItemCardWrapper } from '../SectionItemCardWrapper/SectionItemCardWrapper';
@@ -98,6 +100,26 @@ export const SectionDetails: React.FC<SectionDetailsProps> = (
       refetch,
     );
   };
+
+  const [updateSectionAutoUpdateMetadataMutation] =
+    useUpdateSectionAutoUpdateMetadataMutation();
+  const toggleAutoUpdateMetadataSwitch = (section: Section): void => {
+    const autoUpdateMetadata = !section.autoUpdateMetadata;
+    runMutation(
+      updateSectionAutoUpdateMetadataMutation,
+      {
+        variables: {
+          data: { externalId: section.externalId, autoUpdateMetadata },
+        },
+      },
+      autoUpdateMetadata
+        ? 'Headline and excerpt updates enabled successfully.'
+        : 'Headline and excerpt updates disabled successfully.',
+      undefined,
+      undefined,
+      refetch,
+    );
+  };
   return (
     <>
       {sections &&
@@ -140,6 +162,30 @@ export const SectionDetails: React.FC<SectionDetailsProps> = (
                       }
                       label={section.disabled ? 'Enable' : 'Disable'}
                       labelPlacement="end" // Places label next to switch
+                    />
+                  </FormGroup>
+
+                  {/* Update headlines toggle switch */}
+                  <FormGroup>
+                    <FormControlLabel
+                      control={
+                        <Switch
+                          checked={section.autoUpdateMetadata}
+                          onChange={() =>
+                            toggleAutoUpdateMetadataSwitch(section)
+                          }
+                        />
+                      }
+                      label={
+                        <Tooltip
+                          title="Keep the headlines and excerpts of this section's stories in sync when publishers revise them."
+                          arrow
+                          describeChild
+                        >
+                          <span>Update headlines</span>
+                        </Tooltip>
+                      }
+                      labelPlacement="end"
                     />
                   </FormGroup>
 

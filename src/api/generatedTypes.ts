@@ -21,27 +21,11 @@ export type Scalars = {
   Float: number;
   /** A date string, such as 2007-12-03, compliant with the `full-date` format outlined in section 5.6 of the RFC 3339 profile of the ISO 8601 standard for representation of dates and times using the Gregorian calendar. */
   Date: any;
-  /** A String representing a date in the format of `yyyy-MM-dd HH:mm:ss` */
-  DateString: any;
-  /**
-   * ISOString scalar - all datetimes fields are Typescript Date objects on this server &
-   * returned as ISO-8601 encoded date strings (e.g. ISOString scalars) to GraphQL clients.
-   * See Section 5.6 of the RFC 3339 profile of the ISO 8601 standard: https://www.ietf.org/rfc/rfc3339.txt.
-   */
-  ISOString: any;
-  /**
-   * A string formatted with CommonMark markdown,
-   * plus the strikethrough extension from GFM.
-   * This Scalar is for documentation purposes; otherwise
-   * not treated differently from String in the API.
-   */
-  Markdown: any;
   /** Integers that will have a value of 0 or more. */
   NonNegativeInt: any;
   Upload: any;
   /** A URL - usually, for an interesting story on the internet that's worth saving to Pocket. */
   Url: any;
-  ValidUrl: any;
   _FieldSet: any;
 };
 
@@ -49,6 +33,8 @@ export type Scalars = {
 export enum ActionScreen {
   /** This action took place from the corpus screen in the admin tool */
   Corpus = 'CORPUS',
+  /** This action took place from the prospecting screen in the admin tool */
+  Prospecting = 'PROSPECTING',
   /** This action took place from the schedule screen in the admin tool */
   Schedule = 'SCHEDULE',
   /** This action took place from the sections screen in the admin tool */
@@ -204,36 +190,6 @@ export type ApprovedCorpusItemScheduledSurfaceHistoryFilters = {
   scheduledSurfaceGuid?: InputMaybe<Scalars['ID']>;
 };
 
-export type ArticleMarkdown = {
-  __typename?: 'ArticleMarkdown';
-  images?: Maybe<Array<MarkdownImagePosition>>;
-  text: Scalars['String'];
-};
-
-/** Information about an Author of an article or some content */
-export type Author = {
-  __typename?: 'Author';
-  /** Unique id for that Author */
-  id: Scalars['ID'];
-  /** Display name */
-  name?: Maybe<Scalars['String']>;
-  /** A url to that Author's site */
-  url?: Maybe<Scalars['String']>;
-};
-
-/** Row in a bulleted (unordered list) */
-export type BulletedListElement = ListElement & {
-  __typename?: 'BulletedListElement';
-  /** Row in a list. */
-  content: Scalars['Markdown'];
-  /** Zero-indexed level, for handling nested lists. */
-  level: Scalars['Int'];
-};
-
-/**
- * Apollo Server @cacheControl directive caching behavior either for a single field, or for all fields that
- * return a particular type
- */
 export enum CacheControlScope {
   Private = 'PRIVATE',
   Public = 'PUBLIC',
@@ -266,175 +222,6 @@ export type CachedImageInput = {
   width?: InputMaybe<Scalars['Int']>;
 };
 
-export type Collection = {
-  __typename?: 'Collection';
-  IABChildCategory?: Maybe<IabCategory>;
-  /**
-   * We will never return child categories in this type, so there's no need to
-   * specify `IABParentCategory` here. The basic `IABCategory` is sufficient.
-   */
-  IABParentCategory?: Maybe<IabCategory>;
-  authors: Array<CollectionAuthor>;
-  curationCategory?: Maybe<CurationCategory>;
-  excerpt?: Maybe<Scalars['Markdown']>;
-  externalId: Scalars['ID'];
-  imageUrl?: Maybe<Scalars['Url']>;
-  intro?: Maybe<Scalars['Markdown']>;
-  labels?: Maybe<Array<Maybe<Label>>>;
-  /**
-   * note that language is *not* being used as locale - only to specify the
-   * language of the collection.
-   */
-  language: CollectionLanguage;
-  partnership?: Maybe<CollectionPartnership>;
-  publishedAt?: Maybe<Scalars['DateString']>;
-  /**
-   * Provides short url for the given_url in the format: https://pocket.co/<identifier>.
-   * marked as beta because it's not ready yet for large client request.
-   */
-  shortUrl?: Maybe<Scalars['Url']>;
-  slug: Scalars['String'];
-  status: CollectionStatus;
-  stories: Array<CollectionStory>;
-  title: Scalars['String'];
-};
-
-export type CollectionAuthor = {
-  __typename?: 'CollectionAuthor';
-  active: Scalars['Boolean'];
-  bio?: Maybe<Scalars['Markdown']>;
-  externalId: Scalars['ID'];
-  imageUrl?: Maybe<Scalars['Url']>;
-  name: Scalars['String'];
-  slug?: Maybe<Scalars['String']>;
-};
-
-export type CollectionAuthorsResult = {
-  __typename?: 'CollectionAuthorsResult';
-  authors: Array<CollectionAuthor>;
-  pagination?: Maybe<Pagination>;
-};
-
-export type CollectionImageUploadInput = {
-  fileSizeBytes: Scalars['Int'];
-  height: Scalars['Int'];
-  image: Scalars['Upload'];
-  width: Scalars['Int'];
-};
-
-export type CollectionImageUrl = {
-  __typename?: 'CollectionImageUrl';
-  url: Scalars['String'];
-};
-
-export type CollectionInput = {
-  excerpt: Scalars['String'];
-  title: Scalars['String'];
-};
-
-/** valid language codes for collections */
-export enum CollectionLanguage {
-  /** German */
-  De = 'DE',
-  /** English */
-  En = 'EN',
-}
-
-/** Details of a partner company sponsored collections are associated with. */
-export type CollectionPartner = {
-  __typename?: 'CollectionPartner';
-  blurb: Scalars['Markdown'];
-  externalId: Scalars['String'];
-  imageUrl: Scalars['Url'];
-  name: Scalars['String'];
-  url: Scalars['Url'];
-};
-
-/**
- * If a collection was made in partnership with an external company, this
- * entity will hold all required info about that partnership.
- *
- * Note that this admin-only type exposes both the optional customized fields
- * and the CollectionPartner entity with the default values.
- *
- * The consolidated CollectionPartnership type is available in the public schema.
- */
-export type CollectionPartnerAssociation = {
-  __typename?: 'CollectionPartnerAssociation';
-  blurb?: Maybe<Scalars['Markdown']>;
-  externalId: Scalars['String'];
-  imageUrl?: Maybe<Scalars['Url']>;
-  name?: Maybe<Scalars['String']>;
-  partner: CollectionPartner;
-  type: CollectionPartnershipType;
-  url?: Maybe<Scalars['Url']>;
-};
-
-export type CollectionPartnersResult = {
-  __typename?: 'CollectionPartnersResult';
-  pagination?: Maybe<Pagination>;
-  partners: Array<CollectionPartner>;
-};
-
-/**
- * If a collection was made in partnership with an external company, this
- * entity will hold all required info about that partnership.
- */
-export type CollectionPartnership = {
-  __typename?: 'CollectionPartnership';
-  blurb: Scalars['Markdown'];
-  externalId: Scalars['String'];
-  imageUrl: Scalars['Url'];
-  name: Scalars['String'];
-  type: CollectionPartnershipType;
-  url: Scalars['Url'];
-};
-
-/** Type and enums related to Collections made in partnership with a company. */
-export enum CollectionPartnershipType {
-  Partnered = 'PARTNERED',
-  Sponsored = 'SPONSORED',
-}
-
-export enum CollectionStatus {
-  Archived = 'ARCHIVED',
-  Draft = 'DRAFT',
-  Published = 'PUBLISHED',
-  Review = 'REVIEW',
-}
-
-export type CollectionStory = {
-  __typename?: 'CollectionStory';
-  authors: Array<CollectionStoryAuthor>;
-  excerpt: Scalars['Markdown'];
-  externalId: Scalars['ID'];
-  /** if True, the story is provided by a partner and should be displayed as such */
-  fromPartner: Scalars['Boolean'];
-  imageUrl?: Maybe<Scalars['Url']>;
-  item?: Maybe<Item>;
-  publisher?: Maybe<Scalars['String']>;
-  sortOrder?: Maybe<Scalars['Int']>;
-  title: Scalars['String'];
-  url: Scalars['Url'];
-};
-
-export type CollectionStoryAuthor = {
-  __typename?: 'CollectionStoryAuthor';
-  name: Scalars['String'];
-  sortOrder: Scalars['Int'];
-};
-
-export type CollectionStoryAuthorInput = {
-  name: Scalars['String'];
-  sortOrder: Scalars['Int'];
-};
-
-export type CollectionsResult = {
-  __typename?: 'CollectionsResult';
-  collections: Array<Collection>;
-  pagination: Pagination;
-};
-
 /**
  * Represents an item that is in the Corpus and its associated manually edited metadata.
  * TODO: CorpusItem to implement PocketResource when it becomes available.
@@ -443,13 +230,6 @@ export type CollectionsResult = {
  */
 export type CorpusItem = {
   __typename?: 'CorpusItem';
-  /**
-   * Provides short url for the given_url in the format: https://pocket.co/<identifier>.
-   * marked as beta because it's not ready yet for large client request.
-   */
-  shortUrl?: Maybe<Scalars['Url']>;
-  /** Time to read in minutes. Is nullable. */
-  timeToRead?: Maybe<Scalars['Int']>;
   /** The URL of the Approved Item. */
   url: Scalars['Url'];
 };
@@ -494,13 +274,6 @@ export enum CorpusLanguage {
   /** Polish */
   Pl = 'PL',
 }
-
-/** A node in a CorpusSearchConnection result */
-export type CorpusSearchNode = {
-  __typename?: 'CorpusSearchNode';
-  /** Attaches the item so we can use the preview field */
-  item?: Maybe<Item>;
-};
 
 /** Input data for creating an Approved Item and optionally scheduling this item to appear on a Scheduled Surface. */
 export type CreateApprovedCorpusItemInput = {
@@ -549,58 +322,6 @@ export type CreateApprovedCorpusItemInput = {
   /** A topic this story best fits in. */
   topic: Scalars['String'];
   /** The URL of the Approved Item. */
-  url: Scalars['Url'];
-};
-
-export type CreateCollectionAuthorInput = {
-  active?: InputMaybe<Scalars['Boolean']>;
-  bio?: InputMaybe<Scalars['Markdown']>;
-  imageUrl?: InputMaybe<Scalars['Url']>;
-  name: Scalars['String'];
-  slug?: InputMaybe<Scalars['String']>;
-};
-
-export type CreateCollectionInput = {
-  IABChildCategoryExternalId?: InputMaybe<Scalars['String']>;
-  IABParentCategoryExternalId?: InputMaybe<Scalars['String']>;
-  authorExternalId: Scalars['String'];
-  curationCategoryExternalId?: InputMaybe<Scalars['String']>;
-  excerpt?: InputMaybe<Scalars['Markdown']>;
-  imageUrl?: InputMaybe<Scalars['Url']>;
-  intro?: InputMaybe<Scalars['Markdown']>;
-  labelExternalIds?: InputMaybe<Array<InputMaybe<Scalars['String']>>>;
-  language: CollectionLanguage;
-  slug: Scalars['String'];
-  status?: InputMaybe<CollectionStatus>;
-  title: Scalars['String'];
-};
-
-export type CreateCollectionPartnerAssociationInput = {
-  blurb?: InputMaybe<Scalars['Markdown']>;
-  collectionExternalId: Scalars['String'];
-  imageUrl?: InputMaybe<Scalars['Url']>;
-  name?: InputMaybe<Scalars['String']>;
-  partnerExternalId: Scalars['String'];
-  type: CollectionPartnershipType;
-  url?: InputMaybe<Scalars['Url']>;
-};
-
-export type CreateCollectionPartnerInput = {
-  blurb: Scalars['Markdown'];
-  imageUrl: Scalars['Url'];
-  name: Scalars['String'];
-  url: Scalars['Url'];
-};
-
-export type CreateCollectionStoryInput = {
-  authors: Array<CollectionStoryAuthorInput>;
-  collectionExternalId: Scalars['String'];
-  excerpt: Scalars['Markdown'];
-  fromPartner?: InputMaybe<Scalars['Boolean']>;
-  imageUrl: Scalars['Url'];
-  publisher: Scalars['String'];
-  sortOrder?: InputMaybe<Scalars['Int']>;
-  title: Scalars['String'];
   url: Scalars['Url'];
 };
 
@@ -759,17 +480,6 @@ export enum CuratedStatus {
   Recommendation = 'RECOMMENDATION',
 }
 
-export type CurationCategory = {
-  __typename?: 'CurationCategory';
-  externalId: Scalars['ID'];
-  name: Scalars['String'];
-  slug: Scalars['String'];
-};
-
-export type DeleteCollectionPartnerAssociationInput = {
-  externalId: Scalars['String'];
-};
-
 /** Input data for deleting a scheduled item for a Scheduled Surface. */
 export type DeleteScheduledCorpusItemInput = {
   /**
@@ -796,25 +506,6 @@ export type DisableEnableSectionInput = {
   externalId: Scalars['ID'];
 };
 
-/** Metadata from a domain, originally populated from ClearBit */
-export type DomainMetadata = {
-  __typename?: 'DomainMetadata';
-  /** Url for the logo image */
-  logo?: Maybe<Scalars['Url']>;
-  /** Url for the greyscale logo image */
-  logoGreyscale?: Maybe<Scalars['Url']>;
-  /** The name of the domain (e.g., The New York Times) */
-  name?: Maybe<Scalars['String']>;
-};
-
-/** Interactive Advertising Bureau Category - these are used on clients to serve relevant ads */
-export type IabCategory = {
-  __typename?: 'IABCategory';
-  externalId: Scalars['String'];
-  name: Scalars['String'];
-  slug: Scalars['String'];
-};
-
 /**
  * Represents IAB metadata for a Section.
  * Used by both admin input/output and public output.
@@ -831,34 +522,13 @@ export type IabMetadataInput = {
   taxonomy: Scalars['String'];
 };
 
-export type IabParentCategory = {
-  __typename?: 'IABParentCategory';
-  children: Array<IabCategory>;
-  externalId: Scalars['String'];
-  name: Scalars['String'];
-  slug: Scalars['String'];
-};
-
 /** An image that is keyed on URL */
 export type Image = {
   __typename?: 'Image';
   /** Query to get a cached and modified set of images based on the image from the original url, images will be matched by the client assigned id value */
   cachedImages?: Maybe<Array<Maybe<CachedImage>>>;
-  /** A caption or description of the image */
-  caption?: Maybe<Scalars['String']>;
-  /** A credit for the image, typically who the image belongs to / created by */
-  credit?: Maybe<Scalars['String']>;
   /** The determined height of the image at the url */
   height?: Maybe<Scalars['Int']>;
-  /** The id for placing within an Article View. Item.article will have placeholders of <div id='RIL_IMG_X' /> where X is this id. Apps can download those images as needed and populate them in their article view. */
-  imageId: Scalars['Int'];
-  /**
-   * Absolute url to the image
-   * @deprecated use url property moving forward
-   */
-  src: Scalars['String'];
-  /** If the image is also a link, the destination url */
-  targetUrl?: Maybe<Scalars['String']>;
   /** The url of the image */
   url: Scalars['Url'];
   /** The determined width of the image at the url */
@@ -877,214 +547,6 @@ export enum ImageFileType {
   Webp = 'WEBP',
 }
 
-export enum Imageness {
-  /** Contains images (v3 value is 1) */
-  HasImages = 'HAS_IMAGES',
-  /** Is an image (v3 value is 2) */
-  IsImage = 'IS_IMAGE',
-  /** No images (v3 value is 0) */
-  NoImages = 'NO_IMAGES',
-}
-
-/**
- * The heart of Pocket
- * A url and meta data related to it.
- */
-export type Item = {
-  __typename?: 'Item';
-  /** If available, the url to an AMP version of this article */
-  ampUrl?: Maybe<Scalars['Url']>;
-  /**
-   * The pocket HTML string of the article.
-   * Note: Web and Android as of 3/4/2022 use the Article field, any improvements made
-   * within MArticle for parsing will not be reflected in the article field.
-   * When that happens, the clients will work to move to MArticle.
-   */
-  article?: Maybe<Scalars['String']>;
-  /** List of Authors involved with this article */
-  authors?: Maybe<Array<Maybe<Author>>>;
-  /** If the item is a collection allow them to get the collection information */
-  collection?: Maybe<Collection>;
-  /**
-   * The length in bytes of the content
-   * @deprecated Clients should not use this
-   */
-  contentLength?: Maybe<Scalars['Int']>;
-  /** The date the article was published */
-  datePublished?: Maybe<Scalars['DateString']>;
-  /** The date the parser resolved this item */
-  dateResolved?: Maybe<Scalars['DateString']>;
-  /** The domain, such as 'getpocket.com' of the resolved_url */
-  domain?: Maybe<Scalars['String']>;
-  /**
-   * The primary database id of the domain this article is from
-   * @deprecated Use a domain as the identifier instead
-   */
-  domainId?: Maybe<Scalars['String']>;
-  /** Additional information about the item domain, when present, use this for displaying the domain name */
-  domainMetadata?: Maybe<DomainMetadata>;
-  /** The string encoding code of this item's web page */
-  encoding?: Maybe<Scalars['String']>;
-  /** A snippet of text from the article */
-  excerpt?: Maybe<Scalars['String']>;
-  /** key field to identify the Item entity in the Parser service */
-  givenUrl: Scalars['Url'];
-  /** 0=no images, 1=contains images, 2=is an image */
-  hasImage?: Maybe<Imageness>;
-  /**
-   * Indicates that the item was stored via a different search_hash (using the old method), we'll need to look up a different id
-   * @deprecated Most new items use a new hash
-   */
-  hasOldDupes?: Maybe<Scalars['Boolean']>;
-  /** 0=no videos, 1=contains video, 2=is a video */
-  hasVideo?: Maybe<Videoness>;
-  /** A server generated unique id for this item based on itemId */
-  id: Scalars['ID'];
-  /** Array of images within an article */
-  images?: Maybe<Array<Maybe<Image>>>;
-  /**
-   * Indicates if the text of the url is a redirect to another url
-   * @deprecated Clients should not use this
-   */
-  innerDomainRedirect?: Maybe<Scalars['Boolean']>;
-  /** true if the item is an article */
-  isArticle?: Maybe<Scalars['Boolean']>;
-  /** true if the item is an index / home page, rather than a specific single piece of content */
-  isIndex?: Maybe<Scalars['Boolean']>;
-  /** A server generated unique id for this item. Item's whose normalUrl are the same will have the same item_id. Most likely numeric, but to ensure future proofing this can be treated as a String in apps. */
-  itemId: Scalars['String'];
-  /** The detected language of the article */
-  language?: Maybe<Scalars['String']>;
-  /** Estimated time to listen to the article, in seconds */
-  listenDuration?: Maybe<Scalars['Int']>;
-  /**
-   * Indicates if the url requires a login
-   * @deprecated Clients should not use this
-   */
-  loginRequired?: Maybe<Scalars['Boolean']>;
-  /** The Marticle format of the article, used by clients for native article view. */
-  marticle?: Maybe<Array<MarticleComponent>>;
-  /** The mime type of this item's web page */
-  mimeType?: Maybe<Scalars['String']>;
-  /**
-   * A normalized value of the givenUrl.
-   * It will look like a url but is not guaranteed to be a valid url, just a unique string that is used to eliminate common duplicates.
-   * Item's that share a normal_url should be considered the same item. For example https://getpocket.com and http://getpocket.com will be considered the same since they both normalize to http://getpocket.com
-   * This is technically the true identity of an item, since this is what the backend uses to tell if two items are the same.
-   * However, for the clients to use this, they would all have to ship an implementation of the normalization function that the backend has exactly.
-   * And even if it did that, some items, some of the earliest saves, use a legacy normalize function and the client would have no way to know when to use which normalizing function.
-   */
-  normalUrl: Scalars['String'];
-  /**
-   * If a the domainId is a subdomain this is the primary domain id
-   * @deprecated Use a domain as the identifier instead
-   */
-  originDomainId?: Maybe<Scalars['String']>;
-  /** The client preview/display logic for this url */
-  preview?: Maybe<PocketMetadata>;
-  /** A server generated unique reader slug for this item based on itemId */
-  readerSlug: Scalars['String'];
-  /** The item id of the resolved_url */
-  resolvedId?: Maybe<Scalars['String']>;
-  /**
-   * The resolved url, but ran through the normalized function
-   * @deprecated Use the resolved url instead
-   */
-  resolvedNormalUrl?: Maybe<Scalars['Url']>;
-  /** If the givenUrl redirects (once or many times), this is the final url. Otherwise, same as givenUrl */
-  resolvedUrl?: Maybe<Scalars['Url']>;
-  /**
-   * The http response code of the given url
-   * @deprecated Clients should not use this
-   */
-  responseCode?: Maybe<Scalars['Int']>;
-  /**
-   * Provides short url for the given_url in the format: https://pocket.co/<identifier>.
-   * marked as beta because it's not ready yet for large client request.
-   */
-  shortUrl?: Maybe<Scalars['Url']>;
-  /** If the url is an Article, the text in SSML format for speaking, i.e. Listen */
-  ssml?: Maybe<Scalars['String']>;
-  /**
-   * Date this item was first parsed in Pocket
-   * @deprecated Clients should not use this
-   */
-  timeFirstParsed?: Maybe<Scalars['DateString']>;
-  /** How long it will take to read the article (TODO in what time unit? and by what calculation?) */
-  timeToRead?: Maybe<Scalars['Int']>;
-  /** The title as determined by the parser. */
-  title?: Maybe<Scalars['String']>;
-  /** The page's / publisher's preferred thumbnail image */
-  topImage?: Maybe<Image>;
-  /**
-   * The page's / publisher's preferred thumbnail image
-   * @deprecated use the topImage object
-   */
-  topImageUrl?: Maybe<Scalars['Url']>;
-  /**
-   * Indicates if the parser used fallback methods
-   * @deprecated Clients should not use this
-   */
-  usedFallback?: Maybe<Scalars['Int']>;
-  /** Array of videos within the item If the item is a video, this will likely just contain one video */
-  videos?: Maybe<Array<Maybe<Video>>>;
-  /** Number of words in the article */
-  wordCount?: Maybe<Scalars['Int']>;
-};
-
-export type ItemNotFound = {
-  __typename?: 'ItemNotFound';
-  message?: Maybe<Scalars['String']>;
-};
-
-export type ItemSummary = PocketMetadata & {
-  __typename?: 'ItemSummary';
-  authors?: Maybe<Array<Author>>;
-  datePublished?: Maybe<Scalars['ISOString']>;
-  domain?: Maybe<DomainMetadata>;
-  excerpt?: Maybe<Scalars['String']>;
-  id: Scalars['ID'];
-  image?: Maybe<Image>;
-  item?: Maybe<Item>;
-  source: PocketMetadataSource;
-  title?: Maybe<Scalars['String']>;
-  url: Scalars['Url'];
-};
-
-/** A label used to mark and categorize an Entity (e.g. Collection). */
-export type Label = {
-  __typename?: 'Label';
-  externalId: Scalars['ID'];
-  name: Scalars['String'];
-};
-
-export type ListElement = {
-  /** Row in a list. */
-  content: Scalars['Markdown'];
-  /** Zero-indexed level, for handling nested lists. */
-  level: Scalars['Int'];
-};
-
-/** The Connection type for ListItem */
-export type ListItemConnection = {
-  __typename?: 'ListItemConnection';
-  /** A list of edges. */
-  edges?: Maybe<Array<ListItemEdge>>;
-  /** Information to aid in pagination. */
-  pageInfo: PageInfo;
-  /** Identifies the total count of SavedItems in the connection. */
-  totalCount: Scalars['Int'];
-};
-
-/** An Edge in a Connection */
-export type ListItemEdge = {
-  __typename?: 'ListItemEdge';
-  /** A cursor for use in pagination. */
-  cursor: Scalars['String'];
-  /** The ListItem at the end of the edge. */
-  node: ShareableListItem;
-};
-
 /**
  * Reasons for manually scheduling a corpus item.
  *
@@ -1101,122 +563,15 @@ export enum ManualScheduleReason {
   UnderTheRadar = 'UNDER_THE_RADAR',
 }
 
-export type MarkdownImagePosition = {
-  __typename?: 'MarkdownImagePosition';
-  index: Scalars['Int'];
-  position: Scalars['Int'];
-  /** Fallback is to use the images field in the Item entity */
-  src?: Maybe<Scalars['String']>;
-};
-
-/** Content of a blockquote */
-export type MarticleBlockquote = {
-  __typename?: 'MarticleBlockquote';
-  /** Markdown text content. */
-  content: Scalars['Markdown'];
-};
-
-/** Content in a bulleted (unordered) list. */
-export type MarticleBulletedList = {
-  __typename?: 'MarticleBulletedList';
-  rows: Array<BulletedListElement>;
-};
-
-/** A pre formatted text in the HTML content. */
-export type MarticleCodeBlock = {
-  __typename?: 'MarticleCodeBlock';
-  /** Assuming the codeblock was a programming language, this field is used to identify it. */
-  language?: Maybe<Scalars['Int']>;
-  /** Content of a pre tag */
-  text: Scalars['String'];
-};
-
-export type MarticleComponent =
-  | Image
-  | MarticleBlockquote
-  | MarticleBulletedList
-  | MarticleCodeBlock
-  | MarticleDivider
-  | MarticleHeading
-  | MarticleNumberedList
-  | MarticleTable
-  | MarticleText
-  | UnMarseable
-  | Video;
-
-export type MarticleDivider = {
-  __typename?: 'MarticleDivider';
-  /** Always '---'; provided for convenience if building a markdown string */
-  content: Scalars['Markdown'];
-};
-
-/** A heading in an article, with markdown formatting. */
-export type MarticleHeading = {
-  __typename?: 'MarticleHeading';
-  /** Heading text, in markdown. */
-  content: Scalars['Markdown'];
-  /** Heading level. Restricted to values 1-6. */
-  level: Scalars['Int'];
-};
-
-/** Content in a bulleted (unordered) list. */
-export type MarticleNumberedList = {
-  __typename?: 'MarticleNumberedList';
-  rows: Array<NumberedListElement>;
-};
-
-/** Content in a table. */
-export type MarticleTable = {
-  __typename?: 'MarticleTable';
-  /** Raw HTML representation of the table. */
-  html: Scalars['String'];
-};
-
-/**
- * A section of the article's text content, in markdown.
- * A subset of gfm is supported. See README.md for more information.
- */
-export type MarticleText = {
-  __typename?: 'MarticleText';
-  /** Markdown text content. Typically, a paragraph. */
-  content: Scalars['Markdown'];
-};
-
-/** Input data for removing (moderating) a ShareableList */
-export type ModerateShareableListInput = {
-  externalId: Scalars['ID'];
-  moderationDetails?: InputMaybe<Scalars['String']>;
-  moderationReason?: InputMaybe<ShareableListModerationReason>;
-  moderationStatus: ShareableListModerationStatus;
-  restorationReason?: InputMaybe<Scalars['String']>;
-};
-
 export type Mutation = {
   __typename?: 'Mutation';
-  /**
-   * Uploads an image to S3. Does *not* save the image to any entity
-   * (CollectionAuthor/Collection/CollectionStory).
-   */
-  collectionImageUpload: CollectionImageUrl;
   /** Creates an Approved Item and optionally schedules it to appear on a Scheduled Surface. */
   createApprovedCorpusItem: ApprovedCorpusItem;
-  /** Creates a Collection. */
-  createCollection: Collection;
-  /** Creates a CollectionAuthor. */
-  createCollectionAuthor: CollectionAuthor;
-  /** Creates a CollectionPartner. */
-  createCollectionPartner: CollectionPartner;
-  /** Creates a CollectionPartnerAssociation. */
-  createCollectionPartnerAssociation: CollectionPartnerAssociation;
-  /** Creates a CollectionStory. */
-  createCollectionStory: CollectionStory;
   /**
    * Creates a new custom editorial section entity.
    * This mutation is to be used by curators via admin tool.
    */
   createCustomSection: Section;
-  /** Creates a Label. */
-  createLabel: Label;
   /**
    * Creates or updates a publisher domain mapping.
    * If a mapping for the domain already exists, updates the publisher name.
@@ -1243,10 +598,6 @@ export type Mutation = {
    * item that an editor previously removed manually.
    */
   createSectionItem?: Maybe<SectionItem>;
-  /** Deletes a CollectionPartnerAssociation. */
-  deleteCollectionPartnerAssociation: CollectionPartnerAssociation;
-  /** Deletes a CollectionStory. Also deletes all the related CollectionStoryAuthor records. */
-  deleteCollectionStory: CollectionStory;
   /**
    * Deletes a custom section. This is a soft-delete & the Section
    * and it's SectionItems are marked as in-active.
@@ -1257,10 +608,6 @@ export type Mutation = {
   deleteScheduledCorpusItem: ScheduledCorpusItem;
   /** Disables or enables a Section. Can only be done from the admin tool. */
   disableEnableSection: Section;
-  /** Removes (moderates) a Shareable List. */
-  moderateShareableList?: Maybe<ShareableListComplete>;
-  /** Refresh an Item's article content. */
-  refreshItemArticle: Item;
   /**
    * Rejects an Approved Item: deletes it from the corpus and creates a Rejected Item instead.
    * Also deletes all associated SectionItems.
@@ -1272,93 +619,25 @@ export type Mutation = {
   rescheduleScheduledCorpusItem: ScheduledCorpusItem;
   /** Updates an Approved Item. */
   updateApprovedCorpusItem: ApprovedCorpusItem;
-  /** Updates a Collection. */
-  updateCollection: Collection;
-  /** Updates a CollectionAuthor. */
-  updateCollectionAuthor: CollectionAuthor;
-  /**
-   * Updates only the `imageUrl` property of a CollectionAuthor.
-   * Dedicated to uploading images within the UI.
-   */
-  updateCollectionAuthorImageUrl: CollectionAuthor;
-  /**
-   * Updates only the `imageUrl` property of a Collection.
-   * Dedicated to uploading images within the UI.
-   */
-  updateCollectionImageUrl: Collection;
-  /** Updates a CollectionPartner. */
-  updateCollectionPartner: CollectionPartner;
-  /** Updates a CollectionPartnerAssociation. */
-  updateCollectionPartnerAssociation: CollectionPartnerAssociation;
-  /**
-   * Updates only the `imageUrl` property of a CollectionPartner.
-   * Dedicated to uploading images within the UI.
-   */
-  updateCollectionPartnerAssociationImageUrl: CollectionPartnerAssociation;
-  /**
-   * Updates only the `imageUrl` property of a CollectionPartner.
-   * Dedicated to uploading images within the UI.
-   */
-  updateCollectionPartnerImageUrl: CollectionPartner;
-  /** Updates a CollectionStory. */
-  updateCollectionStory: CollectionStory;
-  /**
-   * Updates only the `imageUrl` property of a CollectionStory.
-   * Dedicated to uploading images within the UI.
-   */
-  updateCollectionStoryImageUrl: CollectionStory;
-  /**
-   * Updates only the `sortOrder` property of a CollectionStory.
-   * Dedicated to ordering stories within the UI.
-   */
-  updateCollectionStorySortOrder: CollectionStory;
   /**
    * Updates an existing custom editorial section entity.
    * This mutation is to be used by curators via admin tool.
    */
   updateCustomSection: Section;
-  /** Updates a Label that is not assigned to any Collection yet. */
-  updateLabel: Label;
+  /** Turns automatic metadata updates on or off for a Section. */
+  updateSectionAutoUpdateMetadata: Section;
   /** Updates a SectionItem's mutable fields (e.g. rank). */
   updateSectionItem: SectionItem;
   /** Uploads an image to S3 for an Approved Item */
   uploadApprovedCorpusItemImage: ApprovedCorpusImageUrl;
 };
 
-export type MutationCollectionImageUploadArgs = {
-  data: CollectionImageUploadInput;
-};
-
 export type MutationCreateApprovedCorpusItemArgs = {
   data: CreateApprovedCorpusItemInput;
 };
 
-export type MutationCreateCollectionArgs = {
-  data: CreateCollectionInput;
-};
-
-export type MutationCreateCollectionAuthorArgs = {
-  data: CreateCollectionAuthorInput;
-};
-
-export type MutationCreateCollectionPartnerArgs = {
-  data: CreateCollectionPartnerInput;
-};
-
-export type MutationCreateCollectionPartnerAssociationArgs = {
-  data: CreateCollectionPartnerAssociationInput;
-};
-
-export type MutationCreateCollectionStoryArgs = {
-  data: CreateCollectionStoryInput;
-};
-
 export type MutationCreateCustomSectionArgs = {
   data: CreateCustomSectionInput;
-};
-
-export type MutationCreateLabelArgs = {
-  name: Scalars['String'];
 };
 
 export type MutationCreateOrUpdatePublisherDomainArgs = {
@@ -1385,14 +664,6 @@ export type MutationCreateSectionItemArgs = {
   data: CreateSectionItemInput;
 };
 
-export type MutationDeleteCollectionPartnerAssociationArgs = {
-  externalId: Scalars['String'];
-};
-
-export type MutationDeleteCollectionStoryArgs = {
-  externalId: Scalars['String'];
-};
-
 export type MutationDeleteCustomSectionArgs = {
   externalId: Scalars['ID'];
 };
@@ -1403,14 +674,6 @@ export type MutationDeleteScheduledCorpusItemArgs = {
 
 export type MutationDisableEnableSectionArgs = {
   data: DisableEnableSectionInput;
-};
-
-export type MutationModerateShareableListArgs = {
-  data: ModerateShareableListInput;
-};
-
-export type MutationRefreshItemArticleArgs = {
-  url: Scalars['String'];
 };
 
 export type MutationRejectApprovedCorpusItemArgs = {
@@ -1429,56 +692,12 @@ export type MutationUpdateApprovedCorpusItemArgs = {
   data: UpdateApprovedCorpusItemInput;
 };
 
-export type MutationUpdateCollectionArgs = {
-  data: UpdateCollectionInput;
-};
-
-export type MutationUpdateCollectionAuthorArgs = {
-  data: UpdateCollectionAuthorInput;
-};
-
-export type MutationUpdateCollectionAuthorImageUrlArgs = {
-  data: UpdateCollectionAuthorImageUrlInput;
-};
-
-export type MutationUpdateCollectionImageUrlArgs = {
-  data: UpdateCollectionImageUrlInput;
-};
-
-export type MutationUpdateCollectionPartnerArgs = {
-  data: UpdateCollectionPartnerInput;
-};
-
-export type MutationUpdateCollectionPartnerAssociationArgs = {
-  data: UpdateCollectionPartnerAssociationInput;
-};
-
-export type MutationUpdateCollectionPartnerAssociationImageUrlArgs = {
-  data: UpdateCollectionPartnerAssociationImageUrlInput;
-};
-
-export type MutationUpdateCollectionPartnerImageUrlArgs = {
-  data: UpdateCollectionPartnerImageUrlInput;
-};
-
-export type MutationUpdateCollectionStoryArgs = {
-  data: UpdateCollectionStoryInput;
-};
-
-export type MutationUpdateCollectionStoryImageUrlArgs = {
-  data: UpdateCollectionStoryImageUrlInput;
-};
-
-export type MutationUpdateCollectionStorySortOrderArgs = {
-  data: UpdateCollectionStorySortOrderInput;
-};
-
 export type MutationUpdateCustomSectionArgs = {
   data: UpdateCustomSectionInput;
 };
 
-export type MutationUpdateLabelArgs = {
-  data: UpdateLabelInput;
+export type MutationUpdateSectionAutoUpdateMetadataArgs = {
+  data: UpdateSectionAutoUpdateMetadataInput;
 };
 
 export type MutationUpdateSectionItemArgs = {
@@ -1488,39 +707,6 @@ export type MutationUpdateSectionItemArgs = {
 export type MutationUploadApprovedCorpusItemImageArgs = {
   data: Scalars['Upload'];
 };
-
-export type NumberedListElement = ListElement & {
-  __typename?: 'NumberedListElement';
-  /** Row in a list */
-  content: Scalars['Markdown'];
-  /** Numeric index. If a nested item, the index is zero-indexed from the first child. */
-  index: Scalars['Int'];
-  /** Zero-indexed level, for handling nested lists. */
-  level: Scalars['Int'];
-};
-
-export type OEmbed = PocketMetadata & {
-  __typename?: 'OEmbed';
-  authors?: Maybe<Array<Author>>;
-  datePublished?: Maybe<Scalars['ISOString']>;
-  domain?: Maybe<DomainMetadata>;
-  excerpt?: Maybe<Scalars['String']>;
-  htmlEmbed?: Maybe<Scalars['String']>;
-  id: Scalars['ID'];
-  image?: Maybe<Image>;
-  item?: Maybe<Item>;
-  source: PocketMetadataSource;
-  title?: Maybe<Scalars['String']>;
-  type?: Maybe<OEmbedType>;
-  url: Scalars['Url'];
-};
-
-export enum OEmbedType {
-  Link = 'LINK',
-  Photo = 'PHOTO',
-  Rich = 'RICH',
-  Video = 'VIDEO',
-}
 
 export type OpenGraphFields = {
   __typename?: 'OpenGraphFields';
@@ -1546,14 +732,6 @@ export type PageInfo = {
   hasPreviousPage: Scalars['Boolean'];
   /** When paginating backwards, the cursor to continue. */
   startCursor?: Maybe<Scalars['String']>;
-};
-
-export type Pagination = {
-  __typename?: 'Pagination';
-  currentPage: Scalars['Int'];
-  perPage: Scalars['Int'];
-  totalPages: Scalars['Int'];
-  totalResults: Scalars['Int'];
 };
 
 /**
@@ -1586,30 +764,35 @@ export type PaginationInput = {
   last?: InputMaybe<Scalars['Int']>;
 };
 
-export type PocketMetadata = {
-  authors?: Maybe<Array<Author>>;
-  datePublished?: Maybe<Scalars['ISOString']>;
-  domain?: Maybe<DomainMetadata>;
-  excerpt?: Maybe<Scalars['String']>;
-  id: Scalars['ID'];
-  image?: Maybe<Image>;
-  item?: Maybe<Item>;
-  source: PocketMetadataSource;
-  title?: Maybe<Scalars['String']>;
-  url: Scalars['Url'];
-};
-
-export enum PocketMetadataSource {
-  Oembed = 'OEMBED',
-  Opengraph = 'OPENGRAPH',
-  PocketParser = 'POCKET_PARSER',
+/**
+ * Prospect types. This enum is not used anywhere in this schema, however it is used
+ * by the Curation Admin Tools frontend to filter prospects.
+ */
+export enum ProspectType {
+  Counts = 'COUNTS',
+  Dismissed = 'DISMISSED',
+  DomainAllowlist = 'DOMAIN_ALLOWLIST',
+  PublisherSubmitted = 'PUBLISHER_SUBMITTED',
+  QaBooks = 'QA_BOOKS',
+  QaCelebrity = 'QA_CELEBRITY',
+  QaEntertainment = 'QA_ENTERTAINMENT',
+  QaMlb = 'QA_MLB',
+  QaMovies = 'QA_MOVIES',
+  QaMusic = 'QA_MUSIC',
+  QaNba = 'QA_NBA',
+  QaNfl = 'QA_NFL',
+  QaNhl = 'QA_NHL',
+  QaSoccer = 'QA_SOCCER',
+  QaSports = 'QA_SPORTS',
+  QaTelevision = 'QA_TELEVISION',
+  Recommended = 'RECOMMENDED',
+  RssLogistic = 'RSS_LOGISTIC',
+  RssLogisticRecent = 'RSS_LOGISTIC_RECENT',
+  SlateSchedulerV2 = 'SLATE_SCHEDULER_V2',
+  Timespent = 'TIMESPENT',
+  TitleUrlModeled = 'TITLE_URL_MODELED',
+  TopSaved = 'TOP_SAVED',
 }
-
-export type PocketShare = {
-  __typename?: 'PocketShare';
-  preview?: Maybe<PocketMetadata>;
-  targetUrl: Scalars['ValidUrl'];
-};
 
 /**
  * A mapping between a domain name and its publisher display name.
@@ -1643,36 +826,6 @@ export type Query = {
   getApprovedCorpusItemByUrl?: Maybe<ApprovedCorpusItem>;
   /** Retrieves a paginated, filterable list of Approved Items. */
   getApprovedCorpusItems: ApprovedCorpusItemConnection;
-  /** Retrieves a Collection by externalId. */
-  getCollection?: Maybe<Collection>;
-  /** Retrieves a CollectionAuthor by externalId. */
-  getCollectionAuthor?: Maybe<CollectionAuthor>;
-  /** Retrieves a paged list of CollectionAuthors. */
-  getCollectionAuthors: CollectionAuthorsResult;
-  /** Retrieves a CollectionAuthor by externalId. */
-  getCollectionPartner?: Maybe<CollectionPartner>;
-  /** Retrieves a CollectionPartnerAssociation by externalId. Used for tests only. */
-  getCollectionPartnerAssociation?: Maybe<CollectionPartnerAssociation>;
-  /**
-   * Retrieves a CollectionPartnerAssociation by the externalId of the collection
-   * it is related to.
-   */
-  getCollectionPartnerAssociationForCollection?: Maybe<CollectionPartnerAssociation>;
-  /** Retrieves a paged list of CollectionAuthors. */
-  getCollectionPartners: CollectionPartnersResult;
-  /** Retrieves a CollectionStory by externalId. Used for tests only. */
-  getCollectionStory?: Maybe<CollectionStory>;
-  /** Retrieves a list of CurationCategories, sorted alphabetically */
-  getCurationCategories: Array<CurationCategory>;
-  /** Retrieves the nested list of IAB top/sub categories. */
-  getIABCategories: Array<IabParentCategory>;
-  /**
-   * Look up Item info by a url.
-   * @deprecated Use itemByUrl instead
-   */
-  getItemByUrl?: Maybe<Item>;
-  /** Retrieves the languages currently supported. */
-  getLanguages: Array<CollectionLanguage>;
   /** Tool to get OG description of URL that is not yet implemented in parser */
   getOpenGraphFields?: Maybe<OpenGraphFields>;
   /** Retrieves a paginated, filterable list of Rejected Items. */
@@ -1685,21 +838,6 @@ export type Query = {
   getSectionsWithSectionItems: Array<Section>;
   /** returns meta data for a given url */
   getUrlMetadata: UrlMetadata;
-  /** Look up Item info by a url. */
-  itemByUrl?: Maybe<Item>;
-  /** Retrieves all available Labels */
-  labels: Array<Label>;
-  /**
-   * Resolve Reader View links which might point to SavedItems that do not
-   * exist, aren't in the Pocket User's list, or are requested by a logged-out
-   * user (or user without a Pocket Account).
-   * Fetches data which clients can use to generate an appropriate fallback view
-   * that allows users to preview the content and access the original source site.
-   */
-  readerSlug: ReaderViewResult;
-  searchCollections: CollectionsResult;
-  /** Looks up and returns a Shareable List with a given external ID for any user. */
-  searchShareableList?: Maybe<ShareableListComplete>;
 };
 
 export type QueryApprovedCorpusItemByExternalIdArgs = {
@@ -1713,44 +851,6 @@ export type QueryGetApprovedCorpusItemByUrlArgs = {
 export type QueryGetApprovedCorpusItemsArgs = {
   filters?: InputMaybe<ApprovedCorpusItemFilter>;
   pagination?: InputMaybe<PaginationInput>;
-};
-
-export type QueryGetCollectionArgs = {
-  externalId: Scalars['String'];
-};
-
-export type QueryGetCollectionAuthorArgs = {
-  externalId: Scalars['String'];
-};
-
-export type QueryGetCollectionAuthorsArgs = {
-  page?: InputMaybe<Scalars['Int']>;
-  perPage?: InputMaybe<Scalars['Int']>;
-};
-
-export type QueryGetCollectionPartnerArgs = {
-  externalId: Scalars['String'];
-};
-
-export type QueryGetCollectionPartnerAssociationArgs = {
-  externalId: Scalars['String'];
-};
-
-export type QueryGetCollectionPartnerAssociationForCollectionArgs = {
-  externalId: Scalars['String'];
-};
-
-export type QueryGetCollectionPartnersArgs = {
-  page?: InputMaybe<Scalars['Int']>;
-  perPage?: InputMaybe<Scalars['Int']>;
-};
-
-export type QueryGetCollectionStoryArgs = {
-  externalId: Scalars['String'];
-};
-
-export type QueryGetItemByUrlArgs = {
-  url: Scalars['String'];
 };
 
 export type QueryGetOpenGraphFieldsArgs = {
@@ -1767,58 +867,13 @@ export type QueryGetScheduledCorpusItemsArgs = {
 };
 
 export type QueryGetSectionsWithSectionItemsArgs = {
+  autoUpdateMetadata?: InputMaybe<Scalars['Boolean']>;
   createSource?: InputMaybe<ActivitySource>;
   scheduledSurfaceGuid: Scalars['ID'];
 };
 
 export type QueryGetUrlMetadataArgs = {
   url: Scalars['String'];
-};
-
-export type QueryItemByUrlArgs = {
-  url: Scalars['String'];
-};
-
-export type QueryReaderSlugArgs = {
-  slug: Scalars['ID'];
-};
-
-export type QuerySearchCollectionsArgs = {
-  filters: SearchCollectionsFilters;
-  page?: InputMaybe<Scalars['Int']>;
-  perPage?: InputMaybe<Scalars['Int']>;
-};
-
-export type QuerySearchShareableListArgs = {
-  externalId: Scalars['ID'];
-};
-
-/**
- * Metadata of an Item in Pocket for preview purposes,
- * or an ItemNotFound result if the record does not exist.
- */
-export type ReaderFallback = ItemNotFound | ReaderInterstitial;
-
-/**
- * Card preview data for Items resolved from reader view
- * (getpocket.com/read/) links.
- *
- * Should be used to create a view if Reader Mode cannot
- * be rendered (e.g. the link is visited by an anonymous
- * Pocket user, or a Pocket User that does not have the
- * underlying Item in their Saves). Due to legal obligations
- * we can only display Reader Mode for SavedItems.
- */
-export type ReaderInterstitial = {
-  __typename?: 'ReaderInterstitial';
-  itemCard?: Maybe<PocketMetadata>;
-};
-
-/** Result for resolving a getpocket.com/read/<slug> link. */
-export type ReaderViewResult = {
-  __typename?: 'ReaderViewResult';
-  fallbackPage?: Maybe<ReaderFallback>;
-  slug: Scalars['ID'];
 };
 
 /** Input data for rejecting an Approved Item. */
@@ -2043,7 +1098,7 @@ export type ScheduledCorpusItemsResult = {
   totalCount: Scalars['Int'];
 };
 
-/** A Scheduled Surface. */
+/** A Scheduled Surface, including its associated Prospect Types. */
 export type ScheduledSurface = {
   __typename?: 'ScheduledSurface';
   /** The GUID of the Scheduled Surface. Example: 'NEW_TAB_EN_US'. */
@@ -2054,14 +1109,6 @@ export type ScheduledSurface = {
   name: Scalars['String'];
 };
 
-/** available filters for searching collections */
-export type SearchCollectionsFilters = {
-  author?: InputMaybe<Scalars['String']>;
-  labelExternalIds?: InputMaybe<Array<InputMaybe<Scalars['String']>>>;
-  status?: InputMaybe<CollectionStatus>;
-  title?: InputMaybe<Scalars['String']>;
-};
-
 /** An entity containing Corpus Items. */
 export type Section = {
   __typename?: 'Section';
@@ -2069,6 +1116,11 @@ export type Section = {
   active: Scalars['Boolean'];
   /** Whether ads can be displayed in this section. */
   allowAds: Scalars['Boolean'];
+  /**
+   * Whether the crawler updates the metadata, currently the title and excerpt,
+   * of this Section's items when the publisher revises them.
+   */
+  autoUpdateMetadata: Scalars['Boolean'];
   /** The source which created the Section. */
   createSource: ActivitySource;
   /** A Unix timestamp of when the Section was created. */
@@ -2174,125 +1226,6 @@ export enum SectionStatus {
   Scheduled = 'SCHEDULED',
 }
 
-export type ShareableListComplete = {
-  __typename?: 'ShareableListComplete';
-  /** The timestamp of when the list was created by its owner. */
-  createdAt: Scalars['ISOString'];
-  /** Optional text description of a Shareable List. Provided by the Pocket user. */
-  description?: Maybe<Scalars['String']>;
-  /** A unique string identifier in UUID format. */
-  externalId: Scalars['ID'];
-  /** The visibility of notes added to list items for this list. */
-  listItemNoteVisibility: ShareableListVisibility;
-  /** Pocket Saves that have been added to this list by the Pocket user. */
-  listItems: Array<ShareableListItem>;
-  /**
-   * The LDAP username of the moderator who took down a list
-   * that violates the Pocket content moderation policy.
-   */
-  moderatedBy?: Maybe<Scalars['String']>;
-  /** The optional details why the list was moderated. */
-  moderationDetails?: Maybe<Scalars['String']>;
-  /** The reason why the moderator took down the list. */
-  moderationReason?: Maybe<ShareableListModerationReason>;
-  /** The moderation status of the list. Defaults to VISIBLE. */
-  moderationStatus: ShareableListModerationStatus;
-  /** The reason why a list was restored (set from hidden to visible). */
-  restorationReason?: Maybe<Scalars['String']>;
-  /**
-   * A URL-ready identifier of the list. Generated from the title
-   * of the list when it's first made public. Unique per user.
-   */
-  slug?: Maybe<Scalars['String']>;
-  /** The status of the list. Defaults to PRIVATE. */
-  status: ShareableListVisibility;
-  /** The title of the list. Provided by the Pocket user. */
-  title: Scalars['String'];
-  /**
-   * The timestamp of when the list was last updated by its owner
-   * or a member of the moderation team.
-   */
-  updatedAt: Scalars['ISOString'];
-  /** The user who created this shareable list. */
-  user: User;
-};
-
-/** A Pocket Save (story) that has been added to a Shareable List. */
-export type ShareableListItem = {
-  __typename?: 'ShareableListItem';
-  /** A comma-separated list of story authors. Supplied by the Parser. */
-  authors?: Maybe<Scalars['String']>;
-  /** The timestamp of when this story was added to the list by its owner. */
-  createdAt: Scalars['ISOString'];
-  /** The excerpt of the story. Supplied by the Parser. */
-  excerpt?: Maybe<Scalars['String']>;
-  /** A unique string identifier in UUID format. */
-  externalId: Scalars['ID'];
-  /** The URL of the thumbnail image illustrating the story. Supplied by the Parser. */
-  imageUrl?: Maybe<Scalars['Url']>;
-  /** The Parser Item ID. */
-  itemId: Scalars['ID'];
-  /** User generated note to accompany this list item. */
-  note?: Maybe<Scalars['String']>;
-  /** The name of the publisher for this story. Supplied by the Parser. */
-  publisher?: Maybe<Scalars['String']>;
-  /** The custom sort order of stories within a list. Defaults to 1. */
-  sortOrder: Scalars['Int'];
-  /**
-   * The title of the story. Supplied by the Parser.
-   * May not be available for URLs that cannot be resolved.
-   * Not editable by the Pocket user, as are all the other
-   * Parser-supplied story properties below.
-   */
-  title?: Maybe<Scalars['String']>;
-  /** The timestamp of when the story was last updated. Not used for the MVP. */
-  updatedAt: Scalars['ISOString'];
-  /** The URL of the story saved to a list. */
-  url: Scalars['Url'];
-};
-
-export enum ShareableListModerationReason {
-  AbusiveBehavior = 'ABUSIVE_BEHAVIOR',
-  AdultSexualContent = 'ADULT_SEXUAL_CONTENT',
-  Copyright = 'COPYRIGHT',
-  Counterfeit = 'COUNTERFEIT',
-  CsamImages = 'CSAM_IMAGES',
-  CsamSolicitation = 'CSAM_SOLICITATION',
-  Fraud = 'FRAUD',
-  HateSpeech = 'HATE_SPEECH',
-  IllegalGoodsAndServices = 'ILLEGAL_GOODS_AND_SERVICES',
-  IncitementToViolence = 'INCITEMENT_TO_VIOLENCE',
-  InstructionsForViolence = 'INSTRUCTIONS_FOR_VIOLENCE',
-  Malware = 'MALWARE',
-  MisleadingInformation = 'MISLEADING_INFORMATION',
-  Phishing = 'PHISHING',
-  PostingPrivateInformation = 'POSTING_PRIVATE_INFORMATION',
-  SelfHarm = 'SELF_HARM',
-  Spam = 'SPAM',
-  Terrorism = 'TERRORISM',
-  Trademark = 'TRADEMARK',
-  ViolenceAndGore = 'VIOLENCE_AND_GORE',
-}
-
-/** The moderation status of a Shareable List. Defaults to VISIBLE. */
-export enum ShareableListModerationStatus {
-  /**
-   * The list and its contents have been removed from view and further editing
-   * by its owner as it violated the Pocket content moderation policy.
-   */
-  Hidden = 'HIDDEN',
-  /** The list and its contents abide by the Pocket content moderation policy. */
-  Visible = 'VISIBLE',
-}
-
-/** The visibility levels used (e.g. list, list item note) in the Shareable List API. Defaults to PRIVATE - visible only to its owner. */
-export enum ShareableListVisibility {
-  /** Only visible to its owner - the Pocket user who created it. */
-  Private = 'PRIVATE',
-  /** Can be viewed by anyone in the world. */
-  Public = 'PUBLIC',
-}
-
 /**
  * The list of Pocket topics. This enum is not used anywhere in this schema, however it is used
  * by the Curation Admin Tools frontend to edit curated items.
@@ -2316,13 +1249,6 @@ export enum Topics {
   Technology = 'TECHNOLOGY',
   Travel = 'TRAVEL',
 }
-
-/** Represents content that could not be parsed into a valid Marticle* component. */
-export type UnMarseable = {
-  __typename?: 'UnMarseable';
-  /** The html that could not be parsed into a Marticle* component. */
-  html: Scalars['String'];
-};
 
 /** Input data for updating an Approved Item. */
 export type UpdateApprovedCorpusItemInput = {
@@ -2358,91 +1284,6 @@ export type UpdateApprovedCorpusItemInput = {
   topic: Scalars['String'];
 };
 
-export type UpdateCollectionAuthorImageUrlInput = {
-  externalId: Scalars['String'];
-  imageUrl: Scalars['Url'];
-};
-
-export type UpdateCollectionAuthorInput = {
-  active?: InputMaybe<Scalars['Boolean']>;
-  bio?: InputMaybe<Scalars['Markdown']>;
-  externalId: Scalars['String'];
-  imageUrl?: InputMaybe<Scalars['Url']>;
-  name: Scalars['String'];
-  slug: Scalars['String'];
-};
-
-export type UpdateCollectionImageUrlInput = {
-  externalId: Scalars['String'];
-  imageUrl: Scalars['Url'];
-};
-
-export type UpdateCollectionInput = {
-  IABChildCategoryExternalId?: InputMaybe<Scalars['String']>;
-  IABParentCategoryExternalId?: InputMaybe<Scalars['String']>;
-  authorExternalId: Scalars['String'];
-  curationCategoryExternalId?: InputMaybe<Scalars['String']>;
-  excerpt: Scalars['Markdown'];
-  externalId?: InputMaybe<Scalars['String']>;
-  imageUrl?: InputMaybe<Scalars['Url']>;
-  intro?: InputMaybe<Scalars['Markdown']>;
-  labelExternalIds?: InputMaybe<Array<InputMaybe<Scalars['String']>>>;
-  language: CollectionLanguage;
-  slug: Scalars['String'];
-  status: CollectionStatus;
-  title: Scalars['String'];
-};
-
-export type UpdateCollectionPartnerAssociationImageUrlInput = {
-  externalId: Scalars['String'];
-  imageUrl: Scalars['Url'];
-};
-
-export type UpdateCollectionPartnerAssociationInput = {
-  blurb?: InputMaybe<Scalars['Markdown']>;
-  externalId: Scalars['String'];
-  imageUrl?: InputMaybe<Scalars['Url']>;
-  name?: InputMaybe<Scalars['String']>;
-  partnerExternalId: Scalars['String'];
-  type: CollectionPartnershipType;
-  url?: InputMaybe<Scalars['Url']>;
-};
-
-export type UpdateCollectionPartnerImageUrlInput = {
-  externalId: Scalars['String'];
-  imageUrl: Scalars['Url'];
-};
-
-export type UpdateCollectionPartnerInput = {
-  blurb: Scalars['Markdown'];
-  externalId: Scalars['String'];
-  imageUrl?: InputMaybe<Scalars['Url']>;
-  name: Scalars['String'];
-  url: Scalars['Url'];
-};
-
-export type UpdateCollectionStoryImageUrlInput = {
-  externalId: Scalars['String'];
-  imageUrl: Scalars['Url'];
-};
-
-export type UpdateCollectionStoryInput = {
-  authors: Array<CollectionStoryAuthorInput>;
-  excerpt: Scalars['Markdown'];
-  externalId: Scalars['String'];
-  fromPartner?: InputMaybe<Scalars['Boolean']>;
-  imageUrl: Scalars['Url'];
-  publisher: Scalars['String'];
-  sortOrder?: InputMaybe<Scalars['Int']>;
-  title: Scalars['String'];
-  url: Scalars['Url'];
-};
-
-export type UpdateCollectionStorySortOrderInput = {
-  externalId: Scalars['String'];
-  sortOrder: Scalars['Int'];
-};
-
 /** Input data for updating a Custom Editorial Section */
 export type UpdateCustomSectionInput = {
   /** Whether ads can be displayed in this section. */
@@ -2471,9 +1312,14 @@ export type UpdateCustomSectionInput = {
   updateSource: ActivitySource;
 };
 
-export type UpdateLabelInput = {
-  externalId?: InputMaybe<Scalars['String']>;
-  name: Scalars['String'];
+/** Input data for turning automatic metadata updates on or off for a Section */
+export type UpdateSectionAutoUpdateMetadataInput = {
+  /**
+   * Whether the crawler updates the metadata, currently the title and excerpt,
+   * of this Section's items when the publisher revises them.
+   */
+  autoUpdateMetadata: Scalars['Boolean'];
+  externalId: Scalars['ID'];
 };
 
 /** Input data for updating a SectionItem's mutable fields */
@@ -2498,61 +1344,6 @@ export type UrlMetadata = {
   title?: Maybe<Scalars['String']>;
   url: Scalars['String'];
 };
-
-/** Resolve by reference the User entity in this graph to provide user data with public lists. */
-export type User = {
-  __typename?: 'User';
-  id: Scalars['ID'];
-};
-
-/** A Video, typically within an Article View of an Item or if the Item is a video itself. */
-export type Video = {
-  __typename?: 'Video';
-  /** If known, the height of the video in px */
-  height?: Maybe<Scalars['Int']>;
-  /** If known, the length of the video in seconds */
-  length?: Maybe<Scalars['Int']>;
-  /** Absolute url to the video */
-  src: Scalars['String'];
-  /** The type of video */
-  type: VideoType;
-  /** The video's id within the service defined by type */
-  vid?: Maybe<Scalars['String']>;
-  /** The id of the video within Article View. Item.article will have placeholders of <div id='RIL_VID_X' /> where X is this id. Apps can download those images as needed and populate them in their article view. */
-  videoId: Scalars['Int'];
-  /** If known, the width of the video in px */
-  width?: Maybe<Scalars['Int']>;
-};
-
-export enum VideoType {
-  /** Brightcove (v3 value is 8) */
-  Brightcove = 'BRIGHTCOVE',
-  /** Dailymotion (v3 value is 9) */
-  Dailymotion = 'DAILYMOTION',
-  /** Flash (v3 value is 6) */
-  Flash = 'FLASH',
-  /** html5 (v3 value is 5) */
-  Html5 = 'HTML5',
-  /** iframe (v3 value is 7) */
-  Iframe = 'IFRAME',
-  /** video iframe (v3 value is 4) */
-  VimeoIframe = 'VIMEO_IFRAME',
-  /** Vimeo Link (v3 value is 2) */
-  VimeoLink = 'VIMEO_LINK',
-  /** Vimeo Moogaloop (v3 value is 3) */
-  VimeoMoogaloop = 'VIMEO_MOOGALOOP',
-  /** Youtube (v3 value is 1) */
-  Youtube = 'YOUTUBE',
-}
-
-export enum Videoness {
-  /** Contains videos (v3 value is 1) */
-  HasVideos = 'HAS_VIDEOS',
-  /** Is a video (v3 value is 2) */
-  IsVideo = 'IS_VIDEO',
-  /** No videos (v3 value is 0) */
-  NoVideos = 'NO_VIDEOS',
-}
 
 export type CuratedItemDataWithHistoryFragment = {
   __typename?: 'ApprovedCorpusItem';
@@ -2605,6 +1396,7 @@ export type BaseSectionDataFragment = {
   endDate?: any | null;
   status: SectionStatus;
   allowAds: boolean;
+  autoUpdateMetadata: boolean;
   followable: boolean;
   iab?: {
     __typename?: 'IABMetadata';
@@ -2631,6 +1423,7 @@ export type SectionDataFragment = {
   endDate?: any | null;
   status: SectionStatus;
   allowAds: boolean;
+  autoUpdateMetadata: boolean;
   followable: boolean;
   sectionItems: Array<{
     __typename?: 'SectionItem';
@@ -2728,55 +1521,6 @@ export type SectionItemDataFragment = {
       scheduledSurfaceGuid: string;
     }>;
   };
-};
-
-export type ShareableListCompletePropsFragment = {
-  __typename?: 'ShareableListComplete';
-  externalId: string;
-  title: string;
-  description?: string | null;
-  slug?: string | null;
-  status: ShareableListVisibility;
-  moderationStatus: ShareableListModerationStatus;
-  createdAt: any;
-  updatedAt: any;
-  moderatedBy?: string | null;
-  moderationReason?: ShareableListModerationReason | null;
-  moderationDetails?: string | null;
-  restorationReason?: string | null;
-  listItemNoteVisibility: ShareableListVisibility;
-  listItems: Array<{
-    __typename?: 'ShareableListItem';
-    externalId: string;
-    itemId: string;
-    url: any;
-    title?: string | null;
-    excerpt?: string | null;
-    imageUrl?: any | null;
-    publisher?: string | null;
-    authors?: string | null;
-    note?: string | null;
-    sortOrder: number;
-    createdAt: any;
-    updatedAt: any;
-  }>;
-  user: { __typename?: 'User'; id: string };
-};
-
-export type ShareableListItemPropsFragment = {
-  __typename?: 'ShareableListItem';
-  externalId: string;
-  itemId: string;
-  url: any;
-  title?: string | null;
-  excerpt?: string | null;
-  imageUrl?: any | null;
-  publisher?: string | null;
-  authors?: string | null;
-  note?: string | null;
-  sortOrder: number;
-  createdAt: any;
-  updatedAt: any;
 };
 
 export type CuratedItemDataFragment = {
@@ -2956,6 +1700,7 @@ export type CreateCustomSectionMutation = {
     endDate?: any | null;
     status: SectionStatus;
     allowAds: boolean;
+    autoUpdateMetadata: boolean;
     followable: boolean;
     iab?: {
       __typename?: 'IABMetadata';
@@ -3142,6 +1887,7 @@ export type DisableEnableSectionMutation = {
     endDate?: any | null;
     status: SectionStatus;
     allowAds: boolean;
+    autoUpdateMetadata: boolean;
     followable: boolean;
     sectionItems: Array<{
       __typename?: 'SectionItem';
@@ -3191,46 +1937,6 @@ export type DisableEnableSectionMutation = {
       categories: Array<string>;
     } | null;
   };
-};
-
-export type ModerateShareableListMutationVariables = Exact<{
-  data: ModerateShareableListInput;
-}>;
-
-export type ModerateShareableListMutation = {
-  __typename?: 'Mutation';
-  moderateShareableList?: {
-    __typename?: 'ShareableListComplete';
-    externalId: string;
-    title: string;
-    description?: string | null;
-    slug?: string | null;
-    status: ShareableListVisibility;
-    moderationStatus: ShareableListModerationStatus;
-    createdAt: any;
-    updatedAt: any;
-    moderatedBy?: string | null;
-    moderationReason?: ShareableListModerationReason | null;
-    moderationDetails?: string | null;
-    restorationReason?: string | null;
-    listItemNoteVisibility: ShareableListVisibility;
-    listItems: Array<{
-      __typename?: 'ShareableListItem';
-      externalId: string;
-      itemId: string;
-      url: any;
-      title?: string | null;
-      excerpt?: string | null;
-      imageUrl?: any | null;
-      publisher?: string | null;
-      authors?: string | null;
-      note?: string | null;
-      sortOrder: number;
-      createdAt: any;
-      updatedAt: any;
-    }>;
-    user: { __typename?: 'User'; id: string };
-  } | null;
 };
 
 export type RejectApprovedItemMutationVariables = Exact<{
@@ -3448,12 +2154,26 @@ export type UpdateCustomSectionMutation = {
     endDate?: any | null;
     status: SectionStatus;
     allowAds: boolean;
+    autoUpdateMetadata: boolean;
     followable: boolean;
     iab?: {
       __typename?: 'IABMetadata';
       taxonomy: string;
       categories: Array<string>;
     } | null;
+  };
+};
+
+export type UpdateSectionAutoUpdateMetadataMutationVariables = Exact<{
+  data: UpdateSectionAutoUpdateMetadataInput;
+}>;
+
+export type UpdateSectionAutoUpdateMetadataMutation = {
+  __typename?: 'Mutation';
+  updateSectionAutoUpdateMetadata: {
+    __typename?: 'Section';
+    externalId: string;
+    autoUpdateMetadata: boolean;
   };
 };
 
@@ -3777,6 +2497,7 @@ export type GetSectionsWithSectionItemsQuery = {
     endDate?: any | null;
     status: SectionStatus;
     allowAds: boolean;
+    autoUpdateMetadata: boolean;
     followable: boolean;
     sectionItems: Array<{
       __typename?: 'SectionItem';
@@ -3850,46 +2571,39 @@ export type GetUrlMetadataQuery = {
   };
 };
 
-export type SearchShareableListQueryVariables = Exact<{
-  externalId: Scalars['ID'];
-}>;
-
-export type SearchShareableListQuery = {
-  __typename?: 'Query';
-  searchShareableList?: {
-    __typename?: 'ShareableListComplete';
-    externalId: string;
-    title: string;
-    description?: string | null;
-    slug?: string | null;
-    status: ShareableListVisibility;
-    moderationStatus: ShareableListModerationStatus;
-    createdAt: any;
-    updatedAt: any;
-    moderatedBy?: string | null;
-    moderationReason?: ShareableListModerationReason | null;
-    moderationDetails?: string | null;
-    restorationReason?: string | null;
-    listItemNoteVisibility: ShareableListVisibility;
-    listItems: Array<{
-      __typename?: 'ShareableListItem';
-      externalId: string;
-      itemId: string;
-      url: any;
-      title?: string | null;
-      excerpt?: string | null;
-      imageUrl?: any | null;
-      publisher?: string | null;
-      authors?: string | null;
-      note?: string | null;
-      sortOrder: number;
-      createdAt: any;
-      updatedAt: any;
-    }>;
-    user: { __typename?: 'User'; id: string };
-  } | null;
-};
-
+export const CuratedItemDataWithHistoryFragmentDoc = gql`
+  fragment CuratedItemDataWithHistory on ApprovedCorpusItem {
+    externalId
+    prospectId
+    title
+    language
+    publisher
+    authors {
+      name
+      sortOrder
+    }
+    url
+    hasTrustedDomain
+    imageUrl
+    excerpt
+    status
+    source
+    topic
+    isCollection
+    isTimeSensitive
+    isSyndicated
+    createdBy
+    createdAt
+    updatedBy
+    updatedAt
+    scheduledSurfaceHistory(filters: $historyFilter) {
+      externalId
+      createdBy
+      scheduledDate
+      scheduledSurfaceGuid
+    }
+  }
+`;
 export const BaseSectionDataFragmentDoc = gql`
   fragment BaseSectionData on Section {
     externalId
@@ -3910,6 +2624,7 @@ export const BaseSectionDataFragmentDoc = gql`
     endDate
     status
     allowAds
+    autoUpdateMetadata
     followable
   }
 `;
@@ -3976,79 +2691,6 @@ export const SectionDataFragmentDoc = gql`
   }
   ${BaseSectionDataFragmentDoc}
   ${SectionItemDataFragmentDoc}
-`;
-export const ShareableListItemPropsFragmentDoc = gql`
-  fragment ShareableListItemProps on ShareableListItem {
-    externalId
-    itemId
-    url
-    title
-    excerpt
-    imageUrl
-    publisher
-    authors
-    note
-    sortOrder
-    createdAt
-    updatedAt
-  }
-`;
-export const ShareableListCompletePropsFragmentDoc = gql`
-  fragment ShareableListCompleteProps on ShareableListComplete {
-    externalId
-    title
-    description
-    slug
-    status
-    moderationStatus
-    createdAt
-    updatedAt
-    moderatedBy
-    moderationReason
-    moderationDetails
-    restorationReason
-    listItemNoteVisibility
-    listItems {
-      ...ShareableListItemProps
-    }
-    user {
-      id
-    }
-  }
-  ${ShareableListItemPropsFragmentDoc}
-`;
-export const CuratedItemDataWithHistoryFragmentDoc = gql`
-  fragment CuratedItemDataWithHistory on ApprovedCorpusItem {
-    externalId
-    prospectId
-    title
-    language
-    publisher
-    authors {
-      name
-      sortOrder
-    }
-    url
-    hasTrustedDomain
-    imageUrl
-    excerpt
-    status
-    source
-    topic
-    isCollection
-    isTimeSensitive
-    isSyndicated
-    createdBy
-    createdAt
-    updatedBy
-    updatedAt
-    scheduledSurfaceHistory(filters: $historyFilter) {
-      externalId
-      createdBy
-      scheduledDate
-      scheduledSurfaceGuid
-    }
-  }
 `;
 export const RejectedItemDataFragmentDoc = gql`
   fragment RejectedItemData on RejectedCorpusItem {
@@ -4552,57 +3194,6 @@ export type DisableEnableSectionMutationOptions = Apollo.BaseMutationOptions<
   DisableEnableSectionMutation,
   DisableEnableSectionMutationVariables
 >;
-export const ModerateShareableListDocument = gql`
-  mutation moderateShareableList($data: ModerateShareableListInput!) {
-    moderateShareableList(data: $data) {
-      ...ShareableListCompleteProps
-    }
-  }
-  ${ShareableListCompletePropsFragmentDoc}
-`;
-export type ModerateShareableListMutationFn = Apollo.MutationFunction<
-  ModerateShareableListMutation,
-  ModerateShareableListMutationVariables
->;
-
-/**
- * __useModerateShareableListMutation__
- *
- * To run a mutation, you first call `useModerateShareableListMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useModerateShareableListMutation` returns a tuple that includes:
- * - A mutate function that you can call at any time to execute the mutation
- * - An object with fields that represent the current status of the mutation's execution
- *
- * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
- *
- * @example
- * const [moderateShareableListMutation, { data, loading, error }] = useModerateShareableListMutation({
- *   variables: {
- *      data: // value for 'data'
- *   },
- * });
- */
-export function useModerateShareableListMutation(
-  baseOptions?: Apollo.MutationHookOptions<
-    ModerateShareableListMutation,
-    ModerateShareableListMutationVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return Apollo.useMutation<
-    ModerateShareableListMutation,
-    ModerateShareableListMutationVariables
-  >(ModerateShareableListDocument, options);
-}
-export type ModerateShareableListMutationHookResult = ReturnType<
-  typeof useModerateShareableListMutation
->;
-export type ModerateShareableListMutationResult =
-  Apollo.MutationResult<ModerateShareableListMutation>;
-export type ModerateShareableListMutationOptions = Apollo.BaseMutationOptions<
-  ModerateShareableListMutation,
-  ModerateShareableListMutationVariables
->;
 export const RejectApprovedItemDocument = gql`
   mutation rejectApprovedItem($data: RejectApprovedCorpusItemInput!) {
     rejectApprovedCorpusItem(data: $data) {
@@ -4875,6 +3466,60 @@ export type UpdateCustomSectionMutationOptions = Apollo.BaseMutationOptions<
   UpdateCustomSectionMutation,
   UpdateCustomSectionMutationVariables
 >;
+export const UpdateSectionAutoUpdateMetadataDocument = gql`
+  mutation updateSectionAutoUpdateMetadata(
+    $data: UpdateSectionAutoUpdateMetadataInput!
+  ) {
+    updateSectionAutoUpdateMetadata(data: $data) {
+      externalId
+      autoUpdateMetadata
+    }
+  }
+`;
+export type UpdateSectionAutoUpdateMetadataMutationFn = Apollo.MutationFunction<
+  UpdateSectionAutoUpdateMetadataMutation,
+  UpdateSectionAutoUpdateMetadataMutationVariables
+>;
+
+/**
+ * __useUpdateSectionAutoUpdateMetadataMutation__
+ *
+ * To run a mutation, you first call `useUpdateSectionAutoUpdateMetadataMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateSectionAutoUpdateMetadataMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateSectionAutoUpdateMetadataMutation, { data, loading, error }] = useUpdateSectionAutoUpdateMetadataMutation({
+ *   variables: {
+ *      data: // value for 'data'
+ *   },
+ * });
+ */
+export function useUpdateSectionAutoUpdateMetadataMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    UpdateSectionAutoUpdateMetadataMutation,
+    UpdateSectionAutoUpdateMetadataMutationVariables
+  >,
+) {
+  const options = { ...defaultOptions, ...baseOptions };
+  return Apollo.useMutation<
+    UpdateSectionAutoUpdateMetadataMutation,
+    UpdateSectionAutoUpdateMetadataMutationVariables
+  >(UpdateSectionAutoUpdateMetadataDocument, options);
+}
+export type UpdateSectionAutoUpdateMetadataMutationHookResult = ReturnType<
+  typeof useUpdateSectionAutoUpdateMetadataMutation
+>;
+export type UpdateSectionAutoUpdateMetadataMutationResult =
+  Apollo.MutationResult<UpdateSectionAutoUpdateMetadataMutation>;
+export type UpdateSectionAutoUpdateMetadataMutationOptions =
+  Apollo.BaseMutationOptions<
+    UpdateSectionAutoUpdateMetadataMutation,
+    UpdateSectionAutoUpdateMetadataMutationVariables
+  >;
 export const UploadApprovedCorpusItemImageDocument = gql`
   mutation uploadApprovedCorpusItemImage($image: Upload!) {
     uploadApprovedCorpusItemImage(data: $image) {
@@ -5564,63 +4209,4 @@ export type GetUrlMetadataLazyQueryHookResult = ReturnType<
 export type GetUrlMetadataQueryResult = Apollo.QueryResult<
   GetUrlMetadataQuery,
   GetUrlMetadataQueryVariables
->;
-export const SearchShareableListDocument = gql`
-  query searchShareableList($externalId: ID!) {
-    searchShareableList(externalId: $externalId) {
-      ...ShareableListCompleteProps
-    }
-  }
-  ${ShareableListCompletePropsFragmentDoc}
-`;
-
-/**
- * __useSearchShareableListQuery__
- *
- * To run a query within a React component, call `useSearchShareableListQuery` and pass it any options that fit your needs.
- * When your component renders, `useSearchShareableListQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useSearchShareableListQuery({
- *   variables: {
- *      externalId: // value for 'externalId'
- *   },
- * });
- */
-export function useSearchShareableListQuery(
-  baseOptions: Apollo.QueryHookOptions<
-    SearchShareableListQuery,
-    SearchShareableListQueryVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return Apollo.useQuery<
-    SearchShareableListQuery,
-    SearchShareableListQueryVariables
-  >(SearchShareableListDocument, options);
-}
-export function useSearchShareableListLazyQuery(
-  baseOptions?: Apollo.LazyQueryHookOptions<
-    SearchShareableListQuery,
-    SearchShareableListQueryVariables
-  >,
-) {
-  const options = { ...defaultOptions, ...baseOptions };
-  return Apollo.useLazyQuery<
-    SearchShareableListQuery,
-    SearchShareableListQueryVariables
-  >(SearchShareableListDocument, options);
-}
-export type SearchShareableListQueryHookResult = ReturnType<
-  typeof useSearchShareableListQuery
->;
-export type SearchShareableListLazyQueryHookResult = ReturnType<
-  typeof useSearchShareableListLazyQuery
->;
-export type SearchShareableListQueryResult = Apollo.QueryResult<
-  SearchShareableListQuery,
-  SearchShareableListQueryVariables
 >;
