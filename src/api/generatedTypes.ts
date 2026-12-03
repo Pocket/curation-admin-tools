@@ -1107,8 +1107,6 @@ export type ScheduledSurface = {
   ianaTimezone: Scalars['String'];
   /** The display name of the Scheduled Surface. Example 'New Tab (en-US)'. */
   name: Scalars['String'];
-  /** An array of associated ProspectTypes. */
-  prospectTypes: Array<ProspectType>;
 };
 
 /** An entity containing Corpus Items. */

@@ -1,7 +1,9 @@
 import * as yup from 'yup';
 import { DateTime } from 'luxon';
-import { ManualScheduleReason } from '../../../api/generatedTypes';
-import { UserScheduledSurface } from '../../helpers/definitions';
+import {
+  ManualScheduleReason,
+  ScheduledSurface,
+} from '../../../api/generatedTypes';
 
 /**
  * Generate the validation schema with the given Scheduled Surfaces
@@ -11,11 +13,11 @@ import { UserScheduledSurface } from '../../helpers/definitions';
  * @param showManualScheduleReasons
  */
 export const getValidationSchema = (
-  scheduledSurfaces: UserScheduledSurface[],
+  scheduledSurfaces: ScheduledSurface[],
   showManualScheduleReasons = false,
 ) => {
   const accessibleScheduledSurfaces = scheduledSurfaces.map(
-    (surface: UserScheduledSurface) => {
+    (surface: ScheduledSurface) => {
       return surface.guid;
     },
   );

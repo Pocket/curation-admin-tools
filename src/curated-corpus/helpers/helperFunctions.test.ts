@@ -1,6 +1,6 @@
 import { DateTime } from 'luxon';
-import { CorpusLanguage } from '../../api/generatedTypes';
-import { ScheduledSurfaces, UserScheduledSurface } from './definitions';
+import { CorpusLanguage, ScheduledSurface } from '../../api/generatedTypes';
+import { ScheduledSurfaces } from './definitions';
 import {
   applyExcerptFormattingByLanguage,
   applyTitleFormattingByLanguage,
@@ -17,7 +17,7 @@ import {
 
 describe('helperFunctions ', () => {
   describe('scheduled surface locale helpers', () => {
-    const surfaces: UserScheduledSurface[] = [
+    const surfaces: ScheduledSurface[] = [
       {
         __typename: 'ScheduledSurface',
         guid: 'NEW_TAB_EN_US',
@@ -45,7 +45,7 @@ describe('helperFunctions ', () => {
     });
 
     it('falls back to GUID parsing when surface name lacks locale annotation', () => {
-      const customSurfaces: UserScheduledSurface[] = [
+      const customSurfaces: ScheduledSurface[] = [
         {
           __typename: 'ScheduledSurface',
           guid: 'NEW_TAB_ES_ES',

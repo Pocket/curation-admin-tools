@@ -4,7 +4,6 @@ import {
   CorpusItemAuthor,
   CorpusLanguage,
   CuratedStatus,
-  GetScheduledSurfacesForUserQuery,
   Topics,
 } from '../../api/generatedTypes';
 
@@ -59,13 +58,6 @@ export type ApprovedItemDraft = Omit<
   language: CorpusLanguage | undefined;
   authors: CorpusItemAuthor[];
 };
-
-/**
- * A scheduled surface with only the fields the getScheduledSurfacesForUser
- * query fetches.
- */
-export type UserScheduledSurface =
-  GetScheduledSurfacesForUserQuery['getScheduledSurfacesForUser'][number];
 
 // List of scheduled surfaces used to show the readable name by mapping it to it's corresponding guid
 export const ScheduledSurfaces = [

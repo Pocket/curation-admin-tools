@@ -2,7 +2,7 @@ import React from 'react';
 import { DateTime } from 'luxon';
 import { render, screen, waitFor } from '@testing-library/react';
 import { ScheduleItemForm } from './ScheduleItemForm';
-import { UserScheduledSurface } from '../../helpers/definitions';
+import { ScheduledSurface } from '../../../api/generatedTypes';
 import { MockedProvider } from '@apollo/client/testing';
 import userEvent from '@testing-library/user-event';
 import { mock_scheduledItems } from '../../integration-test-mocks/getScheduledItems';
@@ -11,7 +11,7 @@ describe('The ScheduleItemForm component', () => {
   const handleSubmit = jest.fn();
 
   // This is the shape of the data the form receives via the `getScheduledSurfacesForUser` query
-  const scheduledSurfaces: UserScheduledSurface[] = [
+  const scheduledSurfaces: ScheduledSurface[] = [
     {
       name: 'en-US',
       guid: 'NEW_TAB_EN_US',
