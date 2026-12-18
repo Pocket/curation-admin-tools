@@ -78,7 +78,7 @@
     "resolve": "1.18.1",
     "resolve-url-loader": "^5.0.0",
     "sass-loader": "^12.6.0",
-    "semver": "7.6.0",
+    "semver": "7.8.6",
     "stream-browserify": "^3.0.0",
     "style-loader": "^3.3.4",
     "terser-webpack-plugin": "^5.3.14",
