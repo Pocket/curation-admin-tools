@@ -209,6 +209,17 @@ describe('The ApprovedItemForm component', () => {
     expect(source).toHaveValue(item.source);
   });
 
+  it('should allow saving an item without authors', async () => {
+    renderApprovedItemForm({ authors: [] });
+
+    expect(screen.getByLabelText(/Authors/)).toHaveValue('');
+
+    userEvent.click(screen.getByText(/^Save$/));
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled());
+    expect(screen.queryByText(/Please add an author/)).not.toBeInTheDocument();
+  });
+
   it('should render the ImageUpload component', () => {
     renderApprovedItemForm();
 
